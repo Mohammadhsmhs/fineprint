@@ -13,6 +13,16 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
             case .yearly: return 1
             }
         }
+
+        var label: String {
+            switch self {
+            case .weekly: return "Weekly"
+            case .biweekly: return "Bi-weekly"
+            case .monthly: return "Monthly"
+            case .quarterly: return "Quarterly"
+            case .yearly: return "Annual"
+            }
+        }
     }
 
     private struct PriceMatch {
@@ -21,15 +31,7 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
         let cadence: Cadence
 
         var annualAmount: Double { amount * cadence.multiplier }
-
-        var gbpRate: Double {
-            switch symbol {
-            case "$": return 0.79
-            case "€": return 0.85
-            default: return 1.0
-            }
-        }
-
+        var gbpRate: Double { symbol == "$" ? 0.79 : (symbol == "€" ? 0.85 : 1.0) }
         var annualGBP: Int { Int((annualAmount * gbpRate).rounded()) }
     }
 
@@ -39,121 +41,142 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw FinePrintError.emptyInput }
 
-        let lowered = trimmed.lowercased()
-        let price = highestRecurringPrice(in: lowered)
+        let selectedApps = extractTag("USER SELECTED APPS", from: trimmed)
+        let selectedGBP = extractTag("SELECTED ANNUAL GBP", from: trimmed).flatMap(Int.init)
+        let selectedDisplay = extractTag("SELECTED ANNUAL DISPLAY", from: trimmed)
+        let selectedBestMath = extractTag("BEST VALUE MATH", from: trimmed)
+        let bodyText = trimmed.components(separatedBy: "[RAW PAGE TEXT]\n").last ?? trimmed
+
+        let lowered = bodyText.lowercased()
+        let sortedByCost = allRecurringPrices(in: lowered).sorted { $0.annualGBP < $1.annualGBP }
+        let cheapest = sortedByCost.first
+        let priciest = sortedByCost.last
+
         let trialDays = extractTrialDays(in: lowered)
-        let hasAutoRenew = matchesAny(lowered, terms: ["auto-renew", "auto renew", "renews automatically", "automatically renew", "unless cancel"])
-        let hasNonRefundable = matchesAny(lowered, terms: ["non-refundable", "nonrefundable", "no refund", "final sale"])
-        let hasNoticeWindow = matchesAny(lowered, terms: ["hours before", "days written notice", "days notice", "notice required", "before trial ends"])
-        let hasExtraFee = matchesAny(lowered, terms: ["platform fee", "admin fee", "service fee", "activation fee", "processing fee"])
+        let hasOneTimePrice = lowered.range(of: #"[£$€]\s?\d+(?:\.\d{1,2})?"#, options: .regularExpression) != nil
+        let nonNegated = lowered
+            .replacingOccurrences(of: "no auto-renew", with: "")
+            .replacingOccurrences(of: "no auto renew", with: "")
+            .replacingOccurrences(of: "not auto-renew", with: "")
+        let hasAutoRenew = hasAny(nonNegated, ["auto-renew", "auto renew", "renews automatically", "automatically renew", "unless cancel"])
+        let hasContractTrap = hasAny(lowered, ["annual, billed monthly", "early cancellation", "cancellation fee", "50% of remaining", "remaining contract"])
+        let hasNonRefundable = hasAny(lowered, ["non-refundable", "nonrefundable", "no refund", "final sale"])
+        let hasNoticeWindow = hasAny(lowered, ["hours before", "days written notice", "days notice", "notice required", "before trial ends"])
+        let hasExtraFee = hasAny(lowered, ["platform fee", "admin fee", "service fee", "activation fee", "processing fee"])
+
+        if sortedByCost.isEmpty && !hasOneTimePrice && trialDays == 0 && selectedGBP == nil {
+            return FinePrintReport(
+                riskLevel: .medium,
+                headline: "No Checkout Terms Found",
+                trueAnnualCost: "Not shown on page",
+                estimatedYearlyGBP: 0,
+                daysUntilCharge: 0,
+                redFlags: [
+                    "This looks like a general overview page without final billing terms.",
+                    "Open the plan's Buy / Checkout popup first, or screenshot the payment screen."
+                ],
+                summary: "Tap Buy or Choose Plan on the website first, then share that checkout screen or a screenshot.",
+                captureTip: "Tap Buy or Choose Plan on the website first (or screenshot the payment popup), then share that screen to FinePrint."
+            )
+        }
+
+        let bestOption = selectedBestMath ?? makeBestOption(cheapest: cheapest, priciest: priciest)
+        let dealVerdict = makeDealVerdict(in: lowered, priciest: priciest)
+        let primary = (bestOption != nil && selectedGBP == nil) ? cheapest : priciest
 
         var flags: [String] = []
-        if let price {
-            let formattedAnnual = formatCurrency(price.annualAmount, symbol: price.symbol)
-            if price.cadence == .weekly || price.cadence == .biweekly {
-                flags.append("Disguised \(price.symbol)\(formatAmount(price.amount))/wk billing equals \(formattedAnnual)/yr.")
-            } else if hasAutoRenew || trialDays > 0 {
-                flags.append("Recurring charge totals \(formattedAnnual) per year.")
-            }
+        if let priciest, priciest.cadence == .weekly || priciest.cadence == .biweekly {
+            flags.append("Disguised \(priciest.symbol)\(String(format: "%.2f", priciest.amount))/wk billing equals \(currency(priciest.annualAmount, priciest.symbol))/yr.")
         }
-        if trialDays > 0 {
-            flags.append("\(trialDays)-day trial converts straight into paid billing.")
-        }
-        if hasAutoRenew {
-            flags.append("Auto-renews unless cancelled ahead of the deadline.")
-        }
-        if hasNonRefundable {
-            flags.append("Non-refundable once the charge hits your card.")
-        }
-        if hasNoticeWindow && flags.count < 3 {
-            flags.append("Strict cancellation notice window applies before renewal.")
-        }
-        if hasExtraFee && flags.count < 3 {
-            flags.append("Extra platform or admin fees inflate the base price.")
-        }
+        if hasContractTrap { flags.append("12-month lock-in: cancelling early can trigger a 50% contract penalty.") }
+        if trialDays > 0 { flags.append("\(trialDays)-day trial turns into paid billing automatically.") }
+        if hasAutoRenew { flags.append("Auto-renews unless you cancel before the cutoff.") }
+        if hasNonRefundable && flags.count < 3 { flags.append("No refunds once the payment goes through.") }
+        if hasNoticeWindow && flags.count < 3 { flags.append("Requires advance notice to cancel in time.") }
+        if hasExtraFee && flags.count < 3 { flags.append("Extra fees add to the advertised price.") }
 
-        let yearlyGBP = price?.annualGBP ?? 0
+        let yearlyGBP = selectedGBP ?? primary?.annualGBP ?? 0
         let risk: RiskLevel = {
-            if (price?.cadence == .weekly && yearlyGBP >= 100) || yearlyGBP >= 180 || (trialDays > 0 && hasAutoRenew) || flags.count >= 2 {
-                return .high
-            }
-            if yearlyGBP > 0 || trialDays > 0 || hasAutoRenew || hasNonRefundable {
-                return .medium
-            }
+            if (priciest?.cadence == .weekly && (priciest?.annualGBP ?? 0) >= 100)
+                || (yearlyGBP >= 180 && bestOption == nil) || (trialDays > 0 && hasAutoRenew) || hasContractTrap { return .high }
+            if yearlyGBP > 0 || trialDays > 0 || hasAutoRenew || hasNonRefundable { return .medium }
             return .low
         }()
 
-        let costLabel = price.map { "\(formatCurrency($0.annualAmount, symbol: $0.symbol)) / year" } ?? "None detected"
+        let costLabel = selectedDisplay ?? primary.map { "\(currency($0.annualAmount, $0.symbol)) / year" } ?? "None detected"
         let headline: String = {
+            if let selectedApps { return "\(selectedApps): £\(yearlyGBP)/yr" }
             switch risk {
-            case .high:
-                if yearlyGBP > 0 { return "£\(yearlyGBP)/yr Auto-Renewal Trap" }
-                return "High-Risk Renewal Trap"
-            case .medium:
-                return yearlyGBP > 0 ? "£\(yearlyGBP)/yr Recurring Charge" : "Caution: Check Terms"
-            case .low:
-                return "No Hidden Trap Detected"
+            case .high: return yearlyGBP > 0 ? "£\(yearlyGBP)/yr Auto-Renewal Trap" : "High-Risk Renewal Trap"
+            case .medium: return yearlyGBP > 0 ? "£\(yearlyGBP)/yr Recurring Plan" : "Check These Terms"
+            case .low: return "No Hidden Trap Spotted"
             }
         }()
-
-        let finalFlags = flags.isEmpty
-            ? ["No recurring weekly trap or forced auto-renewal clause spotted."]
-            : Array(flags.prefix(3))
-
         let summary: String = {
+            if let selectedApps, let bestOption { return "For \(selectedApps): \(bestOption)" }
             switch risk {
             case .high:
-                if trialDays > 0, let price {
-                    return "After a \(trialDays)-day trial, this auto-renews at \(formatCurrency(price.annualAmount, symbol: price.symbol))/yr—cancel early if you only want a test."
+                if trialDays > 0, let primary {
+                    return "After your \(trialDays)-day trial, this charges \(currency(primary.annualAmount, primary.symbol))/yr automatically—set a reminder now."
                 }
-                return "This offer stacks recurring charges and renewal friction that can cost £\(yearlyGBP) per year."
-            case .medium:
-                return "Some recurring or restrictive terms appear here, so double-check cancellation timing before paying."
-            case .low:
-                return "No sneaky recurring billing or short-trial auto-renewal trap was detected in this text."
+                return hasContractTrap
+                    ? "Watch out: 'annual, billed monthly' locks you into a 12-month contract worth £\(yearlyGBP)/yr."
+                    : "Watch out: recurring charges and strict cancellation terms could cost you £\(yearlyGBP) a year."
+            case .medium: return bestOption != nil ? "Compare the plans on the Deal Check card before buying." : "Some recurring terms apply—check how to cancel before paying."
+            case .low: return "No sneaky weekly billing or forced auto-renewal trap showed up here."
             }
         }()
 
         return FinePrintReport(
-            riskLevel: risk,
-            headline: headline,
-            trueAnnualCost: costLabel,
-            estimatedYearlyGBP: yearlyGBP,
-            daysUntilCharge: trialDays,
-            redFlags: finalFlags,
-            summary: summary
+            riskLevel: risk, headline: headline, trueAnnualCost: costLabel,
+            estimatedYearlyGBP: yearlyGBP, daysUntilCharge: trialDays,
+            redFlags: flags.isEmpty ? ["No recurring trap or forced auto-renewal found."] : Array(flags.prefix(3)),
+            summary: summary, dealVerdict: dealVerdict, bestOption: bestOption
         )
     }
 
-    private func highestRecurringPrice(in text: String) -> PriceMatch? {
-        let pattern = #"([£$€])\s?(\d+(?:\.\d{1,2})?)\s*(?:/|per\s+|every\s+)?\s*(week|wk|weekly|bi-weekly|biweekly|month|mo|monthly|quarter|quarterly|year|yr|annual|annually)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return nil }
-        let range = NSRange(text.startIndex..., in: text)
-        let matches = regex.matches(in: text, range: range)
+    private func extractTag(_ name: String, from text: String) -> String? {
+        let prefix = "[\(name): "
+        guard let line = text.components(separatedBy: .newlines).first(where: { $0.hasPrefix(prefix) && $0.hasSuffix("]") }) else { return nil }
+        let value = String(line.dropFirst(prefix.count).dropLast()).trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? nil : value
+    }
 
-        var best: PriceMatch?
-        for match in matches {
-            guard
-                let symRange = Range(match.range(at: 1), in: text),
-                let numRange = Range(match.range(at: 2), in: text),
-                let unitRange = Range(match.range(at: 3), in: text),
-                let amount = Double(text[numRange])
-            else { continue }
+    private func makeBestOption(cheapest: PriceMatch?, priciest: PriceMatch?) -> String? {
+        guard let cheapest, let priciest, cheapest.annualGBP < priciest.annualGBP else { return nil }
+        let savings = priciest.annualGBP - cheapest.annualGBP
+        guard savings >= 5 else { return nil }
+        return "Pick \(cheapest.cadence.label) (\(currency(cheapest.annualAmount, cheapest.symbol))/yr) — saves £\(savings)/yr vs \(priciest.cadence.label)."
+    }
 
-            let unit = String(text[unitRange]).lowercased()
-            let cadence: Cadence
-            if unit.contains("bi") { cadence = .biweekly }
-            else if unit.hasPrefix("w") { cadence = .weekly }
-            else if unit.hasPrefix("m") { cadence = .monthly }
-            else if unit.hasPrefix("q") { cadence = .quarterly }
-            else { cadence = .yearly }
-
-            let candidate = PriceMatch(symbol: String(text[symRange]), amount: amount, cadence: cadence)
-            if best == nil || candidate.annualGBP > best!.annualGBP {
-                best = candidate
-            }
+    private func makeDealVerdict(in text: String, priciest: PriceMatch?) -> String? {
+        let hasPromo = hasAny(text, ["black friday", "cyber monday", "% off", "was £", "was $", "was €", "promo", "discount", "deal", "intro"])
+        guard hasPromo else { return nil }
+        if hasAny(text, ["renews at standard", "regular price", "then £", "then $", "then €", "after promo"]) || priciest?.cadence == .weekly {
+            return "Watch out — intro discount jumps to full renewal price later."
         }
-        return best
+        return (text.contains("% off") || text.contains("was "))
+            ? "Real price cut — cheaper than the regular rate, just check renewal."
+            : "Promo deal — verify whether the renewal price increases later."
+    }
+
+    private func allRecurringPrices(in text: String) -> [PriceMatch] {
+        let pattern = #"([£$€])\s?(\d+(?:\.\d{1,2})?)\s*(?:/|per\s+|every\s+)?\s*(week|wk|weekly|bi-weekly|biweekly|month|mo|monthly|quarter|quarterly|year|yr|annual|annually)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            guard let fullRange = Range(match.range, in: text),
+                  let symRange = Range(match.range(at: 1), in: text),
+                  let numRange = Range(match.range(at: 2), in: text),
+                  let unitRange = Range(match.range(at: 3), in: text),
+                  let amount = Double(text[numRange]) else { return nil }
+            let prefixStart = text.index(fullRange.lowerBound, offsetBy: -14, limitedBy: text.startIndex) ?? text.startIndex
+            let prefix = text[prefixStart..<fullRange.lowerBound]
+            if prefix.contains("was ") || prefix.contains("regularly ") || prefix.contains("instead of ") { return nil }
+            let unit = String(text[unitRange]).lowercased()
+            let cadence: Cadence = unit.contains("bi") ? .biweekly
+                : (unit.hasPrefix("w") ? .weekly : (unit.hasPrefix("m") ? .monthly : (unit.hasPrefix("q") ? .quarterly : .yearly)))
+            return PriceMatch(symbol: String(text[symRange]), amount: amount, cadence: cadence)
+        }
     }
 
     private func extractTrialDays(in text: String) -> Int {
@@ -162,24 +185,11 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
               let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let countRange = Range(match.range(at: 1), in: text),
               let unitRange = Range(match.range(at: 2), in: text),
-              let count = Int(text[countRange]) else {
-            return 0
-        }
+              let count = Int(text[countRange]) else { return 0 }
         let unit = text[unitRange].lowercased()
-        if unit.hasPrefix("w") { return count * 7 }
-        if unit.hasPrefix("m") { return count * 30 }
-        return count
+        return unit.hasPrefix("w") ? count * 7 : (unit.hasPrefix("m") ? count * 30 : count)
     }
 
-    private func matchesAny(_ text: String, terms: [String]) -> Bool {
-        terms.contains { text.contains($0) }
-    }
-
-    private func formatAmount(_ value: Double) -> String {
-        String(format: "%.2f", value)
-    }
-
-    private func formatCurrency(_ value: Double, symbol: String) -> String {
-        "\(symbol)\(String(format: "%.2f", value))"
-    }
+    private func hasAny(_ text: String, _ terms: [String]) -> Bool { terms.contains { text.contains($0) } }
+    private func currency(_ value: Double, _ symbol: String) -> String { "\(symbol)\(String(format: "%.2f", value))" }
 }

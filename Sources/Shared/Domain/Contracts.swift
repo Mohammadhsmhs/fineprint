@@ -17,3 +17,7 @@ public protocol ReminderSchedulerProtocol: Sendable {
 public protocol ImageTextExtractorProtocol: Sendable {
     func extractText(from imageData: Data) async throws -> String
 }
+
+public protocol PlanCatalogExtractorProtocol: Sendable {
+    func extractPlans(from text: String) -> [DetectedPlan]
+}

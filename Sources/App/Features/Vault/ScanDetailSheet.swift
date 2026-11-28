@@ -1,17 +1,22 @@
 import SwiftUI
+import UIKit
 
 struct ScanDetailSheet: View {
     let scan: SavedScan
     @Bindable var viewModel: VaultViewModel
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
-                    TrapCardView(report: scan.report)
+                VStack(spacing: 18) {
+                    TrapDeckView(report: scan.report)
 
                     if scan.report.daysUntilCharge > 0 {
                         reminderButton
+                        if viewModel.needsReminderSettings {
+                            openSettingsButton
+                        }
                     }
 
                     HStack(spacing: 10) {
@@ -43,7 +48,7 @@ struct ScanDetailSheet: View {
                     }
                     .padding(.top, 8)
                 }
-                .padding()
+                .padding(18)
             }
             .background { Theme.canvasBackground }
             .navigationTitle("Trap Details")
@@ -54,6 +59,12 @@ struct ScanDetailSheet: View {
                     Button("Done") { viewModel.selectedScan = nil }
                         .fontWeight(.semibold)
                 }
+            }
+            .alert("Reminders Access Is Off", isPresented: $viewModel.needsReminderSettings) {
+                Button("Open Settings") { openAppSettings() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Turn on Reminders for FinePrint in Settings, then come back and tap Set Cancel Reminder again.")
             }
         }
         .preferredColorScheme(.dark)
@@ -82,6 +93,15 @@ struct ScanDetailSheet: View {
         .disabled(scheduled != nil)
     }
 
+    private var openSettingsButton: some View {
+        Button {
+            openAppSettings()
+        } label: {
+            Label("Open Settings to Enable Reminders", systemImage: "gear")
+        }
+        .buttonStyle(ObsidianGlassButtonStyle(tint: RiskLevel.medium.color))
+    }
+
     private var copyButton: some View {
         let isCopied = viewModel.copiedScanID == scan.id
         return Button {
@@ -93,5 +113,11 @@ struct ScanDetailSheet: View {
             )
         }
         .buttonStyle(ObsidianGlassButtonStyle(tint: isCopied ? RiskLevel.low.color : .white))
+    }
+
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            openURL(url)
+        }
     }
 }

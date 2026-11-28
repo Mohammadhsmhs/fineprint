@@ -10,9 +10,17 @@ public struct EventKitReminderService: ReminderSchedulerProtocol {
         }
 
         let store = EKEventStore()
-        let granted = try await store.requestFullAccessToReminders()
-        guard granted else {
+        switch EKEventStore.authorizationStatus(for: .reminder) {
+        case .denied, .restricted:
             throw FinePrintError.reminderPermissionDenied
+        case .notDetermined:
+            let granted = try await store.requestFullAccessToReminders()
+            guard granted else { throw FinePrintError.reminderPermissionDenied }
+        case .fullAccess, .writeOnly:
+            break
+        @unknown default:
+            let granted = try await store.requestFullAccessToReminders()
+            guard granted else { throw FinePrintError.reminderPermissionDenied }
         }
 
         let leadDays = max(1, report.daysUntilCharge - 2)

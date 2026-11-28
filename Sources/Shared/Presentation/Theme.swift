@@ -87,9 +87,9 @@ public extension RiskLevel {
 
     var badgeTitle: String {
         switch self {
-        case .high: return "HIGH RISK TRAP"
-        case .medium: return "CHECK TERMS"
-        case .low: return "LOOKS FAIR"
+        case .high: return "TRAP ALERT"
+        case .medium: return "BE CAREFUL"
+        case .low: return "LOOKS SAFE"
         }
     }
 

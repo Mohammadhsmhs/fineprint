@@ -23,7 +23,7 @@ public enum FinePrintError: Error, LocalizedError, Sendable, Equatable {
         case .analyzerUnavailable:
             return "This analyzer is unavailable on the current device."
         case .reminderPermissionDenied:
-            return "Allow Reminders access in Settings to schedule cancel alerts."
+            return "Reminders access is off. Turn it on in Settings → FinePrint → Reminders."
         case .invalidScheduleTarget:
             return "No upcoming trial charge date was detected."
         case .networkFailure(let message):

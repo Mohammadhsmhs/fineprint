@@ -10,7 +10,7 @@ public struct TrapCardView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 18) {
             headerRow
 
             Text(report.headline)
@@ -20,7 +20,11 @@ public struct TrapCardView: View {
 
             costWell
 
-            VStack(alignment: .leading, spacing: 9) {
+            if report.dealVerdict != nil || report.bestOption != nil {
+                dealBox
+            }
+
+            VStack(alignment: .leading, spacing: 11) {
                 ForEach(Array(report.redFlags.enumerated()), id: \.offset) { _, flag in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "bolt.fill")
@@ -43,13 +47,12 @@ public struct TrapCardView: View {
                     .frame(width: 3)
 
                 Text(report.summary)
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.68))
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 2)
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
@@ -79,37 +82,30 @@ public struct TrapCardView: View {
     private var headerRow: some View {
         HStack(spacing: 8) {
             Label(report.riskLevel.badgeTitle, systemImage: report.riskLevel.symbolName)
-                .font(.caption2.weight(.heavy))
-                .tracking(0.6)
+                .font(.caption.weight(.bold))
                 .foregroundStyle(report.riskLevel.color)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
                 .background(report.riskLevel.color.opacity(0.16), in: Capsule())
-
-            if report.daysUntilCharge > 0 {
-                Text("\(report.daysUntilCharge)d trial")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.82))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(Color.white.opacity(0.08), in: Capsule())
-            }
 
             Spacer()
 
-            Text("FINEPRINT")
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                .tracking(1.0)
-                .foregroundStyle(.white.opacity(0.38))
+            if report.daysUntilCharge > 0 {
+                Text("\(report.daysUntilCharge)d left")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.09), in: Capsule())
+            }
         }
     }
 
     private var costWell: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("TRUE ANNUAL COST")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.white.opacity(0.55))
-                .tracking(0.8)
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Yearly Cost")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.58))
 
             Text(report.trueAnnualCost)
                 .font(.system(size: 32, weight: .heavy, design: .rounded))
@@ -117,13 +113,37 @@ public struct TrapCardView: View {
                 .contentTransition(.numericText())
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(report.riskLevel.color.opacity(0.22), lineWidth: 1)
+        )
+    }
+
+    private var dealBox: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let bestOption = report.bestOption {
+                Label(bestOption, systemImage: "star.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(RiskLevel.low.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let dealVerdict = report.dealVerdict {
+                Label(dealVerdict, systemImage: "tag.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.88))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(RiskLevel.low.color.opacity(0.25), lineWidth: 1)
         )
     }
 }

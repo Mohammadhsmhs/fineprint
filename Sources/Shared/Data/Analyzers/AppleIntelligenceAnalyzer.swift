@@ -9,10 +9,10 @@ struct GenerableFinePrintReport {
     @Guide(description: "Risk level: high, medium, or low")
     var riskLevel: String
 
-    @Guide(description: "Punchy warning headline under 6 words, e.g. £415/yr Auto-Renewal Trap")
+    @Guide(description: "Plain-English headline under 6 words, e.g. £415/yr Auto-Renewal Trap")
     var headline: String
 
-    @Guide(description: "True annualized cost formatted clearly, e.g. £415.48 / year or None detected")
+    @Guide(description: "True yearly cost formatted clearly, e.g. £415.48 / year or None detected")
     var trueAnnualCost: String
 
     @Guide(description: "Estimated yearly cost rounded to nearest integer GBP")
@@ -21,11 +21,17 @@ struct GenerableFinePrintReport {
     @Guide(description: "Number of days until first charge, or 0 if immediate or none")
     var daysUntilCharge: Int
 
-    @Guide(description: "1 to 3 crisp red flag bullet points")
+    @Guide(description: "1 to 3 short, plain-English bullet points")
     var redFlags: [String]
 
-    @Guide(description: "One-sentence plain-English consumer verdict")
+    @Guide(description: "One simple sentence telling a normal person what to do")
     var summary: String
+
+    @Guide(description: "Optional short verdict on any Black Friday, discount, or teaser deal, or nil if no promo")
+    var dealVerdict: String?
+
+    @Guide(description: "Optional best-value plan comparison if multiple plans exist, or nil")
+    var bestOption: String?
 
     func toDomain() -> FinePrintReport {
         let level = RiskLevel(rawValue: riskLevel.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) ?? .medium
@@ -41,8 +47,17 @@ struct GenerableFinePrintReport {
             estimatedYearlyGBP: max(0, estimatedYearlyGBP),
             daysUntilCharge: max(0, daysUntilCharge),
             redFlags: cleanFlags.isEmpty ? ["Review billing terms before confirming."] : cleanFlags,
-            summary: summary.trimmingCharacters(in: .whitespacesAndNewlines)
+            summary: summary.trimmingCharacters(in: .whitespacesAndNewlines),
+            dealVerdict: cleanOptional(dealVerdict),
+            bestOption: cleanOptional(bestOption)
         )
+    }
+
+    private func cleanOptional(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
     }
 }
 #endif

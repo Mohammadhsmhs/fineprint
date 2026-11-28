@@ -8,9 +8,13 @@ private struct GeminiReportDTO: Decodable {
     let daysUntilCharge: Int
     let redFlags: [String]
     let summary: String
+    let dealVerdict: String?
+    let bestOption: String?
 
     func toDomain() -> FinePrintReport {
         let normalized = riskLevel.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let cleanDeal = dealVerdict?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanBest = bestOption?.trimmingCharacters(in: .whitespacesAndNewlines)
         return FinePrintReport(
             riskLevel: RiskLevel(rawValue: normalized) ?? .medium,
             headline: headline,
@@ -18,7 +22,9 @@ private struct GeminiReportDTO: Decodable {
             estimatedYearlyGBP: max(0, estimatedYearlyGBP),
             daysUntilCharge: max(0, daysUntilCharge),
             redFlags: redFlags.isEmpty ? ["Review recurring billing terms carefully."] : redFlags,
-            summary: summary
+            summary: summary,
+            dealVerdict: (cleanDeal?.isEmpty == false) ? cleanDeal : nil,
+            bestOption: (cleanBest?.isEmpty == false) ? cleanBest : nil
         )
     }
 }
@@ -53,7 +59,7 @@ public struct GeminiFlashAnalyzer: TrapAnalyzerProtocol {
 
         let prompt = """
         \(AnalysisPrompt.systemPrompt)
-        Return ONLY valid JSON with keys: riskLevel (high|medium|low), headline (<6 words), trueAnnualCost, estimatedYearlyGBP (int), daysUntilCharge (int), redFlags (1-3 strings), summary (1 sentence).
+        Return ONLY valid JSON with keys: riskLevel (high|medium|low), headline (<6 words), trueAnnualCost, estimatedYearlyGBP (int), daysUntilCharge (int), redFlags (1-3 short strings), summary (1 simple sentence), dealVerdict (string or null if no promo/discount), bestOption (string or null if only one plan).
         Text:
         \(String(text.prefix(8000)))
         """

@@ -93,4 +93,69 @@ final class FinePrintTests: XCTestCase {
         XCTAssertEqual(report.riskLevel, .high)
         XCTAssertEqual(report.estimatedYearlyGBP, 415)
     }
+
+    func testHeuristicAnalyzerEvaluatesBlackFridayDealAndBestPlan() async throws {
+        let promoText = "Black Friday 50% off! Monthly £14.99/month or Annual £59.99/year (was £119.99/year). Auto-renews at standard rate."
+        let report = try await HeuristicTrapAnalyzer().analyze(text: promoText)
+
+        XCTAssertNotNil(report.bestOption)
+        XCTAssertTrue(report.bestOption?.contains("Annual") == true)
+        XCTAssertTrue(report.bestOption?.contains("£120/yr") == true)
+        XCTAssertNotNil(report.dealVerdict)
+        XCTAssertEqual(report.estimatedYearlyGBP, 60)
+    }
+
+    func testFinePrintReportDecodesLegacyJSONWithoutDealFields() throws {
+        let legacyJSON = """
+        {
+          "riskLevel": "high",
+          "headline": "£415/yr Auto-Renewal Trap",
+          "trueAnnualCost": "£415.48 / year",
+          "estimatedYearlyGBP": 415,
+          "daysUntilCharge": 3,
+          "redFlags": ["Auto-renews weekly"],
+          "summary": "Cancel early."
+        }
+        """
+        let data = try XCTUnwrap(legacyJSON.data(using: .utf8))
+        let decoded = try JSONDecoder().decode(FinePrintReport.self, from: data)
+        XCTAssertEqual(decoded.riskLevel, .high)
+        XCTAssertNil(decoded.dealVerdict)
+        XCTAssertNil(decoded.bestOption)
+    }
+
+    func testAdobeSingleAppExtractionAndBundleRecommendation() async throws {
+        let adobeSample = try XCTUnwrap(AnalysisPrompt.samples.first { $0.id == "adobe-plans" }?.text)
+        let extractor = PlanCatalogExtractor()
+        let plans = extractor.extractPlans(from: adobeSample)
+
+        XCTAssertGreaterThanOrEqual(plans.count, 5)
+        let photoshop = try XCTUnwrap(plans.first { $0.name == "Photoshop" })
+
+        let photoContext = PlanCatalogExtractor.buildFocusedContext(
+            rawText: adobeSample,
+            allPlans: plans,
+            selectedPlan: photoshop
+        )
+        let photoReport = try await HeuristicTrapAnalyzer().analyze(text: photoContext)
+        XCTAssertTrue(photoReport.headline.contains("Photoshop"))
+        XCTAssertEqual(photoReport.estimatedYearlyGBP, 264)
+        XCTAssertTrue(photoReport.bestOption?.contains("Photography Plan") == true)
+        XCTAssertTrue(photoReport.bestOption?.contains("£24/yr") == true)
+        XCTAssertTrue(photoReport.redFlags.contains { $0.contains("12-month lock-in") })
+    }
+
+    func testHeuristicAnalyzerGuidesUserWhenNoPricingTermsFound() async throws {
+        let marketingPage = "Welcome to Creative Cloud. Explore tools for photography, design, video, and illustration. Learn more."
+        let report = try await HeuristicTrapAnalyzer().analyze(text: marketingPage)
+
+        XCTAssertEqual(report.headline, "No Checkout Terms Found")
+        XCTAssertEqual(report.trueAnnualCost, "Not shown on page")
+        XCTAssertNotNil(report.captureTip)
+
+        let fairOffer = "Unlock Lifetime Pro for £12.00 one-time payment. No subscription, no auto-renewal."
+        let fairReport = try await HeuristicTrapAnalyzer().analyze(text: fairOffer)
+        XCTAssertEqual(fairReport.riskLevel, .low)
+        XCTAssertNil(fairReport.captureTip)
+    }
 }

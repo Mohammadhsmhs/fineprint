@@ -9,7 +9,7 @@ struct VaultHomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 22) {
                     heroCard
                     quickActions
                     sampleStrip
@@ -27,13 +27,14 @@ struct VaultHomeView: View {
                     if viewModel.scans.isEmpty && !viewModel.isScanning {
                         emptyState
                     } else {
-                        LazyVStack(spacing: 14) {
+                        LazyVStack(spacing: 12) {
                             ForEach(viewModel.scans) { scan in
                                 Button {
                                     Haptics.lightTap()
+                                    viewModel.needsReminderSettings = false
                                     viewModel.selectedScan = scan
                                 } label: {
-                                    TrapCardView(report: scan.report)
+                                    ScanSummaryRow(scan: scan)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -41,7 +42,8 @@ struct VaultHomeView: View {
                     }
                 }
                 .animation(Theme.revealSpring, value: viewModel.isScanning)
-                .padding()
+                .padding(.horizontal, 18)
+                .padding(.vertical, 16)
             }
             .background { Theme.canvasBackground }
             .navigationTitle("FinePrint")
@@ -68,10 +70,21 @@ struct VaultHomeView: View {
                     Task { await viewModel.scanText(pastedText) }
                 }
             }
-            .alert("FinePrint", isPresented: Binding(
-                get: { viewModel.errorMessage != nil },
-                set: { if !$0 { viewModel.errorMessage = nil } }
-            )) {
+            .sheet(item: $viewModel.pendingPlanSelection) { pending in
+                NavigationStack {
+                    ScrollView {
+                        PlanPickerView(plans: pending.plans) { selected in
+                            Task { await viewModel.analyzeSelectedPlan(selected) }
+                        }.padding()
+                    }
+                    .background { Theme.canvasBackground }
+                    .navigationTitle("Choose an App").navigationBarTitleDisplayMode(.inline)
+                    .toolbarColorScheme(.dark, for: .navigationBar)
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Cancel") { viewModel.pendingPlanSelection = nil } } }
+                }
+                .preferredColorScheme(.dark)
+            }
+            .alert("FinePrint", isPresented: Binding(get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil } })) {
                 Button("OK", role: .cancel) { viewModel.errorMessage = nil }
             } message: {
                 Text(viewModel.errorMessage ?? "")
@@ -82,57 +95,39 @@ struct VaultHomeView: View {
     private var heroCard: some View {
         let hasExposure = viewModel.totalYearlyGBPCaught > 0
         let glowTint = hasExposure ? Theme.electricCrimson : Theme.electricIndigo
-
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("FINEPRINT VAULT", systemImage: "shield.lefthalf.filled")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .tracking(0.9)
-                    .foregroundStyle(.white.opacity(0.70))
+                Text("Total Caught").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.65))
                 Spacer()
-                Text("\(viewModel.scans.count) \(viewModel.scans.count == 1 ? "SCAN" : "SCANS")")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.85))
+                Text("\(viewModel.scans.count) \(viewModel.scans.count == 1 ? "scan" : "scans")")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
                     .contentTransition(.numericText())
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(Color.white.opacity(0.09), in: Capsule())
             }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("£\(viewModel.totalYearlyGBPCaught)")
-                    .font(.system(size: 42, weight: .heavy, design: .rounded))
-                    .foregroundStyle(hasExposure ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(Color.white))
-                    .contentTransition(.numericText())
-                Text("/ year exposed")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.58))
-            }
+            Text("£\(viewModel.totalYearlyGBPCaught)")
+                .font(.system(size: 46, weight: .heavy, design: .rounded))
+                .foregroundStyle(hasExposure ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(Color.white))
+                .contentTransition(.numericText())
+            Text("in hidden yearly costs").font(.subheadline).foregroundStyle(.white.opacity(0.62))
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
                 Theme.surface
-                RadialGradient(colors: [glowTint.opacity(0.30), .clear], center: .topTrailing, startRadius: 10, endRadius: 240)
+                RadialGradient(colors: [glowTint.opacity(0.28), .clear], center: .topTrailing, startRadius: 10, endRadius: 230)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
-                .strokeBorder(Theme.specularBorder(tint: glowTint), lineWidth: 1.4)
-        )
-        .shadow(color: glowTint.opacity(0.18), radius: 16, y: 8)
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous).strokeBorder(Theme.specularBorder(tint: glowTint), lineWidth: 1.4))
     }
 
     private var quickActions: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                 Label("Scan Photo", systemImage: "photo.on.rectangle.angled")
-                    .font(.subheadline.weight(.bold))
-                    .lineLimit(1)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
+                    .font(.subheadline.weight(.bold)).lineLimit(1).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(Theme.brandGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: Theme.electricCrimson.opacity(0.32), radius: 10, y: 4)
             }
@@ -140,38 +135,31 @@ struct VaultHomeView: View {
                 Haptics.lightTap()
                 Task { await viewModel.scanClipboard() }
             } label: {
-                Label("Clipboard", systemImage: "doc.on.clipboard")
-                    .lineLimit(1)
+                Label("Paste / Copy", systemImage: "doc.on.clipboard").lineLimit(1)
             }
             .buttonStyle(ObsidianGlassButtonStyle())
         }
     }
 
     private var sampleStrip: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("INSTANT DEMOS")
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                .tracking(1.0)
-                .foregroundStyle(.white.opacity(0.45))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Try a Demo")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.55))
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
                     ForEach(AnalysisPrompt.samples) { sample in
                         Button {
                             Haptics.lightTap()
                             Task { await viewModel.scanText(sample.text) }
                         } label: {
                             HStack(spacing: 7) {
-                                Circle()
-                                    .fill(sampleDotColor(for: sample.id))
-                                    .frame(width: 7, height: 7)
-                                Text(sample.title)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.white.opacity(0.92))
-                                    .lineLimit(1)
+                                Circle().fill(sampleDotColor(for: sample.id)).frame(width: 8, height: 8)
+                                Text(sample.title).font(.subheadline.weight(.medium)).foregroundStyle(.white).lineLimit(1)
                             }
                             .fixedSize(horizontal: true, vertical: false)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 9)
                             .background(Theme.surfaceElevated, in: Capsule())
                             .overlay(Capsule().strokeBorder(Theme.specularBorder(), lineWidth: 1))
                         }
@@ -184,8 +172,8 @@ struct VaultHomeView: View {
 
     private func sampleDotColor(for id: String) -> Color {
         switch id {
-        case "weekly-trial": return RiskLevel.high.color
-        case "gym-notice": return RiskLevel.medium.color
+        case "adobe-plans", "weekly-trial": return RiskLevel.high.color
+        case "black-friday": return RiskLevel.medium.color
         default: return RiskLevel.low.color
         }
     }
@@ -195,20 +183,17 @@ struct VaultHomeView: View {
             Image(systemName: "square.and.arrow.up.circle.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(Theme.brandGradient)
-            Text("Spot Traps in One Tap")
+            Text("Check Any Offer in Seconds")
                 .font(.headline.weight(.bold))
                 .foregroundStyle(.white)
-            Text("Screenshot any paywall or open a page in Safari, tap Share → FinePrint, and reveal the true annual cost before you subscribe.")
+            Text("Tap Share → FinePrint on any paywall or webpage, or pick a photo above to see the true yearly cost.")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
         }
-        .padding(26)
+        .padding(28)
         .frame(maxWidth: .infinity)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
-                .strokeBorder(Theme.specularBorder(), lineWidth: 1)
-        )
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous).strokeBorder(Theme.specularBorder(), lineWidth: 1))
     }
 }
