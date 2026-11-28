@@ -1,0 +1,754 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0461E96B3CDC0C93A730FDE3 /* TrapCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2BF01DB143D0EE1052F689A /* TrapCardView.swift */; };
+		05E34EB3712406BB112A95D3 /* TrapCardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CECC90B7891FB08C8A403C81 /* TrapCardRenderer.swift */; };
+		0C341608BC926D284D642A01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42456B40BB11CC5579B3513E /* Theme.swift */; };
+		11168BC11E693A0B0BB1C781 /* TrapCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2BF01DB143D0EE1052F689A /* TrapCardView.swift */; };
+		15E950DAA1AC853471C24ECC /* FinePrintShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 80F266A3DB7111B78EFA0EA4 /* FinePrintShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		164C6251427097DB5C8EFA21 /* HeuristicTrapAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6400BFFDF481A40FC2363BEC /* HeuristicTrapAnalyzer.swift */; };
+		18CE6BD37FD0C2A7FE397165 /* TrapCardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CECC90B7891FB08C8A403C81 /* TrapCardRenderer.swift */; };
+		1A7A9509A46E2454DC557509 /* SecretsLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543AEB3AB891F9D9FE8A7EA5 /* SecretsLoader.swift */; };
+		1CB13C955FC3411BFADB94F3 /* PasteTextSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D46C125761564B82D673318 /* PasteTextSheet.swift */; };
+		21184716E3FE14C6388BD28F /* SecretsLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543AEB3AB891F9D9FE8A7EA5 /* SecretsLoader.swift */; };
+		2316A7A0F1BA230399AAE0AC /* HeuristicTrapAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6400BFFDF481A40FC2363BEC /* HeuristicTrapAnalyzer.swift */; };
+		2C4CFFB1761BA298599B478C /* VaultHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B525BF86EC78D0DCBAB16F /* VaultHomeView.swift */; };
+		2E89A141F06AB92DCE6D04AB /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8FDA51FAF48E07EC42E94D7F /* Secrets.plist */; };
+		32F3D31D3435C951D75B028A /* ScanningIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959718CC2FDB302CA07FB67B /* ScanningIndicatorView.swift */; };
+		355FF0DB88FF5B8B40F6C414 /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8FDA51FAF48E07EC42E94D7F /* Secrets.plist */; };
+		3630960348D75522D4A196A9 /* GeminiFlashAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B18363896919CDC53E6A36 /* GeminiFlashAnalyzer.swift */; };
+		45EDFDF3D789AE26BB9A1176 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 553F8668E3C5BF0515C65A20 /* ShareViewController.swift */; };
+		479E17CF807BE10FCD105768 /* VisionImageExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268FF09EF1C44B5096A002DF /* VisionImageExtractor.swift */; };
+		4D6ADE3F48F7EFABA182E938 /* FinePrintReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F75E28B76EC6924E25C7E90 /* FinePrintReport.swift */; };
+		4DC0732066B53A2F089D78EB /* SavedScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD50DDEA65CA78B4FD35585 /* SavedScan.swift */; };
+		532187B30C3B4F32685D43E4 /* FinePrintReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F75E28B76EC6924E25C7E90 /* FinePrintReport.swift */; };
+		5FB46477D96F823662A778ED /* ResilientTrapAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F84E461922083618DC64DBA /* ResilientTrapAnalyzer.swift */; };
+		67CAE06666E851086E8DCBBC /* AsyncTimeout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16723A04C967F93BED725C82 /* AsyncTimeout.swift */; };
+		71FF35B373D3341D6A6223F4 /* FinePrintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 540EE13C222A2394C2716C9A /* FinePrintTests.swift */; };
+		72BE2F3F52CA1D94553CC26A /* Contracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABBEE2A9553C370F89E05D4 /* Contracts.swift */; };
+		77E914F33F3E267D1EDCC3EB /* EventKitReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF835FF6E33A4FE97E635F1D /* EventKitReminderService.swift */; };
+		793D09FAAFEE58669F5E96B5 /* ShareSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95211625530889DA21990FB5 /* ShareSheetView.swift */; };
+		8DE83220FFB589A6F1BFE575 /* SharedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E1010A76DEA24006149A1F /* SharedVaultStore.swift */; };
+		8FDEC16A323141101E654FBA /* AppleIntelligenceAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 449859441A51BE45B4022129 /* AppleIntelligenceAnalyzer.swift */; };
+		9019ECE9B496A7A06C53E6F6 /* SavedScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD50DDEA65CA78B4FD35585 /* SavedScan.swift */; };
+		95FCB258B8707F7CA1A49307 /* AppleIntelligenceAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 449859441A51BE45B4022129 /* AppleIntelligenceAnalyzer.swift */; };
+		9E016DF291B04BD346D7E011 /* FinePrintApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE5A1AEE9DD4CA96ACBB594D /* FinePrintApp.swift */; };
+		9F3D6E64B2391086A868C057 /* SharePreprocessor.js in Resources */ = {isa = PBXBuildFile; fileRef = 1ED2E4D9E85199A5817324FF /* SharePreprocessor.js */; };
+		B75EE2329F04C7496C020A12 /* Contracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABBEE2A9553C370F89E05D4 /* Contracts.swift */; };
+		B94B4AA749A2389881057C0F /* AsyncTimeout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16723A04C967F93BED725C82 /* AsyncTimeout.swift */; };
+		BF06946970913D6E253EE255 /* ResilientTrapAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F84E461922083618DC64DBA /* ResilientTrapAnalyzer.swift */; };
+		C0B5FC37C2AE1E91144459D3 /* GeminiFlashAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B18363896919CDC53E6A36 /* GeminiFlashAnalyzer.swift */; };
+		C1AB55D6D1F5D37EC54A9AC8 /* SharedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E1010A76DEA24006149A1F /* SharedVaultStore.swift */; };
+		CDFC448A3CCD5C78E53FBA57 /* VaultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3E6BEB761822B51D3652C5 /* VaultViewModel.swift */; };
+		DA485AA01EAFAAC1F6C5771B /* EventKitReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF835FF6E33A4FE97E635F1D /* EventKitReminderService.swift */; };
+		E34F71054A4EB8FA7888CA22 /* ScanningIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959718CC2FDB302CA07FB67B /* ScanningIndicatorView.swift */; };
+		E4FD2E79DE94D68B3D6C99D8 /* ShareInputExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E178D661FF0AADBC4379E15D /* ShareInputExtractor.swift */; };
+		E9F2CAE71A339D09433760C2 /* VisionImageExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268FF09EF1C44B5096A002DF /* VisionImageExtractor.swift */; };
+		EA206CCE9295AE9A35AE14ED /* FinePrintError.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66CC2D9A8BC34053C36FFFA /* FinePrintError.swift */; };
+		F0BF7326BADC65737E1A404B /* ScanDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F544C235CB3BB823E32B2D /* ScanDetailSheet.swift */; };
+		F8D204F400D38EF8D7BD2665 /* FinePrintError.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66CC2D9A8BC34053C36FFFA /* FinePrintError.swift */; };
+		FA5F1A90344DAFAA8F618028 /* ShareInputExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E178D661FF0AADBC4379E15D /* ShareInputExtractor.swift */; };
+		FC759C57F2BE9CF7459505FA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42456B40BB11CC5579B3513E /* Theme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		07310A50C976D55AF848EA61 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C7603962A6EAB7FA283D8DF9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3846FF50D4F6646AC49934A4;
+			remoteInfo = FinePrintShare;
+		};
+		3A7411C3D3056B48DA661494 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C7603962A6EAB7FA283D8DF9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8C1EC8462757876B960ED643;
+			remoteInfo = FinePrint;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		01DD7620C6B7C1B2460C74FC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				15E950DAA1AC853471C24ECC /* FinePrintShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0BD50DDEA65CA78B4FD35585 /* SavedScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedScan.swift; sourceTree = "<group>"; };
+		0D46C125761564B82D673318 /* PasteTextSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteTextSheet.swift; sourceTree = "<group>"; };
+		16723A04C967F93BED725C82 /* AsyncTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncTimeout.swift; sourceTree = "<group>"; };
+		1EA99E886DC2A7E5FB016424 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1ED2E4D9E85199A5817324FF /* SharePreprocessor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = SharePreprocessor.js; sourceTree = "<group>"; };
+		23B18363896919CDC53E6A36 /* GeminiFlashAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiFlashAnalyzer.swift; sourceTree = "<group>"; };
+		268FF09EF1C44B5096A002DF /* VisionImageExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionImageExtractor.swift; sourceTree = "<group>"; };
+		2EC0524A9A9E0B5D4D7C7984 /* FinePrintTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FinePrintTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		42456B40BB11CC5579B3513E /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		449859441A51BE45B4022129 /* AppleIntelligenceAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceAnalyzer.swift; sourceTree = "<group>"; };
+		540EE13C222A2394C2716C9A /* FinePrintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinePrintTests.swift; sourceTree = "<group>"; };
+		543AEB3AB891F9D9FE8A7EA5 /* SecretsLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretsLoader.swift; sourceTree = "<group>"; };
+		553F8668E3C5BF0515C65A20 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		5F75E28B76EC6924E25C7E90 /* FinePrintReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinePrintReport.swift; sourceTree = "<group>"; };
+		6400BFFDF481A40FC2363BEC /* HeuristicTrapAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeuristicTrapAnalyzer.swift; sourceTree = "<group>"; };
+		7ABBEE2A9553C370F89E05D4 /* Contracts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contracts.swift; sourceTree = "<group>"; };
+		80F266A3DB7111B78EFA0EA4 /* FinePrintShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FinePrintShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8FDA51FAF48E07EC42E94D7F /* Secrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Secrets.plist; sourceTree = "<group>"; };
+		95211625530889DA21990FB5 /* ShareSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheetView.swift; sourceTree = "<group>"; };
+		959718CC2FDB302CA07FB67B /* ScanningIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanningIndicatorView.swift; sourceTree = "<group>"; };
+		9F84E461922083618DC64DBA /* ResilientTrapAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResilientTrapAnalyzer.swift; sourceTree = "<group>"; };
+		A8B525BF86EC78D0DCBAB16F /* VaultHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultHomeView.swift; sourceTree = "<group>"; };
+		ADB8A871048D9E225AB3591E /* FinePrint.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FinePrint.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE5A1AEE9DD4CA96ACBB594D /* FinePrintApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinePrintApp.swift; sourceTree = "<group>"; };
+		C3F544C235CB3BB823E32B2D /* ScanDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanDetailSheet.swift; sourceTree = "<group>"; };
+		C7E1010A76DEA24006149A1F /* SharedVaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedVaultStore.swift; sourceTree = "<group>"; };
+		CECC90B7891FB08C8A403C81 /* TrapCardRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrapCardRenderer.swift; sourceTree = "<group>"; };
+		D2BF01DB143D0EE1052F689A /* TrapCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrapCardView.swift; sourceTree = "<group>"; };
+		E0AAF12BBD8E5DDB17BFA136 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E178D661FF0AADBC4379E15D /* ShareInputExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInputExtractor.swift; sourceTree = "<group>"; };
+		E66CC2D9A8BC34053C36FFFA /* FinePrintError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinePrintError.swift; sourceTree = "<group>"; };
+		EF835FF6E33A4FE97E635F1D /* EventKitReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitReminderService.swift; sourceTree = "<group>"; };
+		FE3E6BEB761822B51D3652C5 /* VaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultViewModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1222370D449DD32926569827 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				959718CC2FDB302CA07FB67B /* ScanningIndicatorView.swift */,
+				42456B40BB11CC5579B3513E /* Theme.swift */,
+				CECC90B7891FB08C8A403C81 /* TrapCardRenderer.swift */,
+				D2BF01DB143D0EE1052F689A /* TrapCardView.swift */,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		3ADFDDE6349FD2FCE04BD482 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				E0AAF12BBD8E5DDB17BFA136 /* Info.plist */,
+				1ED2E4D9E85199A5817324FF /* SharePreprocessor.js */,
+				95211625530889DA21990FB5 /* ShareSheetView.swift */,
+				553F8668E3C5BF0515C65A20 /* ShareViewController.swift */,
+			);
+			name = ShareExtension;
+			path = Sources/ShareExtension;
+			sourceTree = "<group>";
+		};
+		409211BD9059AECC39D9EA73 = {
+			isa = PBXGroup;
+			children = (
+				EAACBAAA41992ED59B72C467 /* App */,
+				CEF396E54017944E60BE468E /* Config */,
+				C476777C6EF003FE1E924B6B /* FinePrintTests */,
+				B59C35A4F9986B1FF82CAC6E /* Shared */,
+				3ADFDDE6349FD2FCE04BD482 /* ShareExtension */,
+				C67702F86DD2F51132CF6A0F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5EDDEC6ED7FE09B83212A226 /* Vault */ = {
+			isa = PBXGroup;
+			children = (
+				0D46C125761564B82D673318 /* PasteTextSheet.swift */,
+				C3F544C235CB3BB823E32B2D /* ScanDetailSheet.swift */,
+				A8B525BF86EC78D0DCBAB16F /* VaultHomeView.swift */,
+				FE3E6BEB761822B51D3652C5 /* VaultViewModel.swift */,
+			);
+			path = Vault;
+			sourceTree = "<group>";
+		};
+		762EA8C4993896A4CDAD7159 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				7ABBEE2A9553C370F89E05D4 /* Contracts.swift */,
+				E66CC2D9A8BC34053C36FFFA /* FinePrintError.swift */,
+				5F75E28B76EC6924E25C7E90 /* FinePrintReport.swift */,
+				0BD50DDEA65CA78B4FD35585 /* SavedScan.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		B59C35A4F9986B1FF82CAC6E /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				DB115EF652F74396C8FD72BC /* Data */,
+				762EA8C4993896A4CDAD7159 /* Domain */,
+				1222370D449DD32926569827 /* Presentation */,
+			);
+			name = Shared;
+			path = Sources/Shared;
+			sourceTree = "<group>";
+		};
+		C476777C6EF003FE1E924B6B /* FinePrintTests */ = {
+			isa = PBXGroup;
+			children = (
+				540EE13C222A2394C2716C9A /* FinePrintTests.swift */,
+			);
+			name = FinePrintTests;
+			path = Tests/FinePrintTests;
+			sourceTree = "<group>";
+		};
+		C65DDEFF819218FEBD670492 /* Analyzers */ = {
+			isa = PBXGroup;
+			children = (
+				449859441A51BE45B4022129 /* AppleIntelligenceAnalyzer.swift */,
+				23B18363896919CDC53E6A36 /* GeminiFlashAnalyzer.swift */,
+				6400BFFDF481A40FC2363BEC /* HeuristicTrapAnalyzer.swift */,
+				9F84E461922083618DC64DBA /* ResilientTrapAnalyzer.swift */,
+			);
+			path = Analyzers;
+			sourceTree = "<group>";
+		};
+		C67702F86DD2F51132CF6A0F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ADB8A871048D9E225AB3591E /* FinePrint.app */,
+				80F266A3DB7111B78EFA0EA4 /* FinePrintShare.appex */,
+				2EC0524A9A9E0B5D4D7C7984 /* FinePrintTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CB1F41C48BEAD855272FA864 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				5EDDEC6ED7FE09B83212A226 /* Vault */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		CEF396E54017944E60BE468E /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				8FDA51FAF48E07EC42E94D7F /* Secrets.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		DB115EF652F74396C8FD72BC /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				16723A04C967F93BED725C82 /* AsyncTimeout.swift */,
+				EF835FF6E33A4FE97E635F1D /* EventKitReminderService.swift */,
+				543AEB3AB891F9D9FE8A7EA5 /* SecretsLoader.swift */,
+				C7E1010A76DEA24006149A1F /* SharedVaultStore.swift */,
+				E178D661FF0AADBC4379E15D /* ShareInputExtractor.swift */,
+				268FF09EF1C44B5096A002DF /* VisionImageExtractor.swift */,
+				C65DDEFF819218FEBD670492 /* Analyzers */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		EAACBAAA41992ED59B72C467 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AE5A1AEE9DD4CA96ACBB594D /* FinePrintApp.swift */,
+				1EA99E886DC2A7E5FB016424 /* Info.plist */,
+				CB1F41C48BEAD855272FA864 /* Features */,
+			);
+			name = App;
+			path = Sources/App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3846FF50D4F6646AC49934A4 /* FinePrintShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 20CD7E6A767AE542FBF68088 /* Build configuration list for PBXNativeTarget "FinePrintShare" */;
+			buildPhases = (
+				343CD1F59D801EC9A8B1CEFB /* Sources */,
+				11103F1BF91005D5FE83F89E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FinePrintShare;
+			packageProductDependencies = (
+			);
+			productName = FinePrintShare;
+			productReference = 80F266A3DB7111B78EFA0EA4 /* FinePrintShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8C1EC8462757876B960ED643 /* FinePrint */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DEF7BEFCB477FF9B38E74A55 /* Build configuration list for PBXNativeTarget "FinePrint" */;
+			buildPhases = (
+				FFD9BFF71B6C906E612A010B /* Sources */,
+				A0A5CA7A587BDE344013E698 /* Resources */,
+				01DD7620C6B7C1B2460C74FC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				665BA72721C5FD998B3ABB37 /* PBXTargetDependency */,
+			);
+			name = FinePrint;
+			packageProductDependencies = (
+			);
+			productName = FinePrint;
+			productReference = ADB8A871048D9E225AB3591E /* FinePrint.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E9D3F1EF7319C79EEB924C85 /* FinePrintTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8F692C16C7F7619A50158BF9 /* Build configuration list for PBXNativeTarget "FinePrintTests" */;
+			buildPhases = (
+				4011FEAAA6F67F069F389C73 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C60986445B2BC7066195DBCF /* PBXTargetDependency */,
+			);
+			name = FinePrintTests;
+			packageProductDependencies = (
+			);
+			productName = FinePrintTests;
+			productReference = 2EC0524A9A9E0B5D4D7C7984 /* FinePrintTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C7603962A6EAB7FA283D8DF9 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					3846FF50D4F6646AC49934A4 = {
+						ProvisioningStyle = Automatic;
+					};
+					8C1EC8462757876B960ED643 = {
+						ProvisioningStyle = Automatic;
+					};
+					E9D3F1EF7319C79EEB924C85 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 7CB4D9AB1A8523C29245E8BF /* Build configuration list for PBXProject "FinePrint" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 409211BD9059AECC39D9EA73;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C67702F86DD2F51132CF6A0F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8C1EC8462757876B960ED643 /* FinePrint */,
+				3846FF50D4F6646AC49934A4 /* FinePrintShare */,
+				E9D3F1EF7319C79EEB924C85 /* FinePrintTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		11103F1BF91005D5FE83F89E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				355FF0DB88FF5B8B40F6C414 /* Secrets.plist in Resources */,
+				9F3D6E64B2391086A868C057 /* SharePreprocessor.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0A5CA7A587BDE344013E698 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2E89A141F06AB92DCE6D04AB /* Secrets.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		343CD1F59D801EC9A8B1CEFB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8FDEC16A323141101E654FBA /* AppleIntelligenceAnalyzer.swift in Sources */,
+				67CAE06666E851086E8DCBBC /* AsyncTimeout.swift in Sources */,
+				B75EE2329F04C7496C020A12 /* Contracts.swift in Sources */,
+				77E914F33F3E267D1EDCC3EB /* EventKitReminderService.swift in Sources */,
+				EA206CCE9295AE9A35AE14ED /* FinePrintError.swift in Sources */,
+				4D6ADE3F48F7EFABA182E938 /* FinePrintReport.swift in Sources */,
+				3630960348D75522D4A196A9 /* GeminiFlashAnalyzer.swift in Sources */,
+				164C6251427097DB5C8EFA21 /* HeuristicTrapAnalyzer.swift in Sources */,
+				5FB46477D96F823662A778ED /* ResilientTrapAnalyzer.swift in Sources */,
+				4DC0732066B53A2F089D78EB /* SavedScan.swift in Sources */,
+				32F3D31D3435C951D75B028A /* ScanningIndicatorView.swift in Sources */,
+				21184716E3FE14C6388BD28F /* SecretsLoader.swift in Sources */,
+				E4FD2E79DE94D68B3D6C99D8 /* ShareInputExtractor.swift in Sources */,
+				793D09FAAFEE58669F5E96B5 /* ShareSheetView.swift in Sources */,
+				45EDFDF3D789AE26BB9A1176 /* ShareViewController.swift in Sources */,
+				C1AB55D6D1F5D37EC54A9AC8 /* SharedVaultStore.swift in Sources */,
+				FC759C57F2BE9CF7459505FA /* Theme.swift in Sources */,
+				05E34EB3712406BB112A95D3 /* TrapCardRenderer.swift in Sources */,
+				11168BC11E693A0B0BB1C781 /* TrapCardView.swift in Sources */,
+				479E17CF807BE10FCD105768 /* VisionImageExtractor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4011FEAAA6F67F069F389C73 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				71FF35B373D3341D6A6223F4 /* FinePrintTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFD9BFF71B6C906E612A010B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				95FCB258B8707F7CA1A49307 /* AppleIntelligenceAnalyzer.swift in Sources */,
+				B94B4AA749A2389881057C0F /* AsyncTimeout.swift in Sources */,
+				72BE2F3F52CA1D94553CC26A /* Contracts.swift in Sources */,
+				DA485AA01EAFAAC1F6C5771B /* EventKitReminderService.swift in Sources */,
+				9E016DF291B04BD346D7E011 /* FinePrintApp.swift in Sources */,
+				F8D204F400D38EF8D7BD2665 /* FinePrintError.swift in Sources */,
+				532187B30C3B4F32685D43E4 /* FinePrintReport.swift in Sources */,
+				C0B5FC37C2AE1E91144459D3 /* GeminiFlashAnalyzer.swift in Sources */,
+				2316A7A0F1BA230399AAE0AC /* HeuristicTrapAnalyzer.swift in Sources */,
+				1CB13C955FC3411BFADB94F3 /* PasteTextSheet.swift in Sources */,
+				BF06946970913D6E253EE255 /* ResilientTrapAnalyzer.swift in Sources */,
+				9019ECE9B496A7A06C53E6F6 /* SavedScan.swift in Sources */,
+				F0BF7326BADC65737E1A404B /* ScanDetailSheet.swift in Sources */,
+				E34F71054A4EB8FA7888CA22 /* ScanningIndicatorView.swift in Sources */,
+				1A7A9509A46E2454DC557509 /* SecretsLoader.swift in Sources */,
+				FA5F1A90344DAFAA8F618028 /* ShareInputExtractor.swift in Sources */,
+				8DE83220FFB589A6F1BFE575 /* SharedVaultStore.swift in Sources */,
+				0C341608BC926D284D642A01 /* Theme.swift in Sources */,
+				18CE6BD37FD0C2A7FE397165 /* TrapCardRenderer.swift in Sources */,
+				0461E96B3CDC0C93A730FDE3 /* TrapCardView.swift in Sources */,
+				2C4CFFB1761BA298599B478C /* VaultHomeView.swift in Sources */,
+				CDFC448A3CCD5C78E53FBA57 /* VaultViewModel.swift in Sources */,
+				E9F2CAE71A339D09433760C2 /* VisionImageExtractor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		665BA72721C5FD998B3ABB37 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3846FF50D4F6646AC49934A4 /* FinePrintShare */;
+			targetProxy = 07310A50C976D55AF848EA61 /* PBXContainerItemProxy */;
+		};
+		C60986445B2BC7066195DBCF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8C1EC8462757876B960ED643 /* FinePrint */;
+			targetProxy = 3A7411C3D3056B48DA661494 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		34A96A44BC1FAAA36EA47201 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/FinePrintShare.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fineprint.app.share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4459C8D20267F02CE45A5A3C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8D63C711C4A26943878290C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/FinePrint.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fineprint.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8E7065518842CD96F6BDC68E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/FinePrint.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fineprint.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA99222004B1184A69006C4C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fineprint.FinePrintTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinePrint.app/FinePrint";
+			};
+			name = Release;
+		};
+		D4795FA319727767EA37F5F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/FinePrintShare.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fineprint.app.share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F9FB71BEC12B6A6993301CF4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fineprint.FinePrintTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinePrint.app/FinePrint";
+			};
+			name = Debug;
+		};
+		FE9E9658408EA08886F9AE9F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20CD7E6A767AE542FBF68088 /* Build configuration list for PBXNativeTarget "FinePrintShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4795FA319727767EA37F5F3 /* Debug */,
+				34A96A44BC1FAAA36EA47201 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7CB4D9AB1A8523C29245E8BF /* Build configuration list for PBXProject "FinePrint" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4459C8D20267F02CE45A5A3C /* Debug */,
+				FE9E9658408EA08886F9AE9F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8F692C16C7F7619A50158BF9 /* Build configuration list for PBXNativeTarget "FinePrintTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9FB71BEC12B6A6993301CF4 /* Debug */,
+				AA99222004B1184A69006C4C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DEF7BEFCB477FF9B38E74A55 /* Build configuration list for PBXNativeTarget "FinePrint" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8D63C711C4A26943878290C0 /* Debug */,
+				8E7065518842CD96F6BDC68E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C7603962A6EAB7FA283D8DF9 /* Project object */;
+}

@@ -1,0 +1,6 @@
+DerivedData/
+*.xcuserdata
+.build/
+.DS_Store
+Config/Secrets.plist
+FinePrint.xcodeproj/project.xcworkspace/xcuserdata/
