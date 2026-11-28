@@ -18,6 +18,8 @@ public protocol ImageTextExtractorProtocol: Sendable {
     func extractText(from imageData: Data) async throws -> String
 }
 
-public protocol PlanCatalogExtractorProtocol: Sendable {
-    func extractPlans(from text: String) -> [DetectedPlan]
+public protocol SubscriptionStoreProtocol: Sendable {
+    func loadSubscriptions() async throws -> [TrackedSubscription]
+    func save(_ subscription: TrackedSubscription) async throws
+    func delete(id: UUID) async throws
 }

@@ -48,16 +48,10 @@ public enum Theme {
                 endPoint: .bottom
             )
             RadialGradient(
-                colors: [electricIndigo.opacity(0.24), .clear],
-                center: .topLeading,
+                colors: [electricIndigo.opacity(0.14), .clear],
+                center: .top,
                 startRadius: 20,
-                endRadius: 340
-            )
-            RadialGradient(
-                colors: [electricCrimson.opacity(0.16), .clear],
-                center: .topTrailing,
-                startRadius: 10,
-                endRadius: 300
+                endRadius: 360
             )
         }
         .ignoresSafeArea()

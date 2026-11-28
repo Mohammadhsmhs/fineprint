@@ -4,57 +4,76 @@ import UIKit
 struct ScanDetailSheet: View {
     let scan: SavedScan
     @Bindable var viewModel: VaultViewModel
+    var subscriptionsViewModel: SubscriptionsViewModel?
     @Environment(\.openURL) private var openURL
+    @State private var isTracked = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: 16) {
                     TrapDeckView(report: scan.report)
 
                     if scan.report.daysUntilCharge > 0 {
                         reminderButton
                         if viewModel.needsReminderSettings {
-                            openSettingsButton
+                            Button { openAppSettings() } label: {
+                                Label("Open Settings to Enable Reminders", systemImage: "gear")
+                            }
+                            .buttonStyle(ObsidianGlassButtonStyle(tint: RiskLevel.medium.color))
                         }
                     }
 
-                    HStack(spacing: 10) {
-                        copyButton
-
-                        ShareLink(
-                            item: ShareableTrapCard(report: scan.report),
-                            preview: SharePreview(scan.report.headline)
-                        ) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 13)
-                                .background(Theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .strokeBorder(Theme.specularBorder(), lineWidth: 1)
-                                )
+                    if let subscriptionsViewModel {
+                        Button {
+                            Task {
+                                await subscriptionsViewModel.track(report: scan.report)
+                                withAnimation(Theme.revealSpring) { isTracked = true }
+                            }
+                        } label: {
+                            Label(
+                                isTracked ? "Tracked in Subscriptions" : "Track Subscription",
+                                systemImage: isTracked ? "checkmark.circle.fill" : "plus.circle"
+                            )
                         }
+                        .buttonStyle(ObsidianGlassButtonStyle(tint: isTracked ? RiskLevel.low.color : .white))
+                        .disabled(isTracked)
                     }
 
-                    Button(role: .destructive) {
-                        Task { await viewModel.deleteScan(scan) }
+                    Button {
+                        openOnlineReviews(for: scan.report)
                     } label: {
-                        Label("Delete Scan", systemImage: "trash")
-                            .font(.subheadline)
-                            .foregroundStyle(RiskLevel.high.color.opacity(0.9))
+                        Label("Search Online Reviews", systemImage: "magnifyingglass")
                     }
-                    .padding(.top, 8)
+                    .buttonStyle(ObsidianGlassButtonStyle())
                 }
-                .padding(18)
+                .padding(20)
             }
             .background { Theme.canvasBackground }
-            .navigationTitle("Trap Details")
+            .navigationTitle(scan.report.serviceName ?? "Scan Details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button {
+                            viewModel.copyShareCard(for: scan)
+                        } label: {
+                            Label(viewModel.copiedScanID == scan.id ? "Copied Card" : "Copy 3x Trap Card", systemImage: "doc.on.doc")
+                        }
+                        ShareLink(item: ShareableTrapCard(report: scan.report), preview: SharePreview(scan.report.headline)) {
+                            Label("Share Trap Card", systemImage: "square.and.arrow.up")
+                        }
+                        Divider()
+                        Button(role: .destructive) {
+                            Task { await viewModel.deleteScan(scan) }
+                        } label: {
+                            Label("Delete Scan", systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { viewModel.selectedScan = nil }
                         .fontWeight(.semibold)
@@ -64,7 +83,7 @@ struct ScanDetailSheet: View {
                 Button("Open Settings") { openAppSettings() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Turn on Reminders for FinePrint in Settings, then come back and tap Set Cancel Reminder again.")
+                Text("Turn on Reminders for FinePrint in Settings, then come back and tap Remind Me to Cancel again.")
             }
         }
         .preferredColorScheme(.dark)
@@ -80,44 +99,28 @@ struct ScanDetailSheet: View {
                 if let scheduled {
                     Text("Reminder Set: \(scheduled.formatted(date: .abbreviated, time: .shortened))")
                 } else {
-                    Text("Set Cancel Reminder (\(scan.report.daysUntilCharge)d)")
+                    Text("Remind Me to Cancel (\(scan.report.daysUntilCharge)d)")
                 }
             }
         }
-        .buttonStyle(
-            PrimaryGradientButtonStyle(
-                gradient: scheduled == nil ? Theme.brandGradient : Theme.successGradient,
-                glowColor: scheduled == nil ? Theme.electricCrimson : RiskLevel.low.color
-            )
-        )
+        .buttonStyle(PrimaryGradientButtonStyle(
+            gradient: scheduled == nil ? Theme.brandGradient : Theme.successGradient,
+            glowColor: scheduled == nil ? Theme.electricCrimson : RiskLevel.low.color
+        ))
         .disabled(scheduled != nil)
-    }
-
-    private var openSettingsButton: some View {
-        Button {
-            openAppSettings()
-        } label: {
-            Label("Open Settings to Enable Reminders", systemImage: "gear")
-        }
-        .buttonStyle(ObsidianGlassButtonStyle(tint: RiskLevel.medium.color))
-    }
-
-    private var copyButton: some View {
-        let isCopied = viewModel.copiedScanID == scan.id
-        return Button {
-            viewModel.copyShareCard(for: scan)
-        } label: {
-            Label(
-                isCopied ? "Copied 3x Card" : "Copy 3x Trap Card",
-                systemImage: isCopied ? "checkmark.circle.fill" : "doc.on.doc.fill"
-            )
-        }
-        .buttonStyle(ObsidianGlassButtonStyle(tint: isCopied ? RiskLevel.low.color : .white))
     }
 
     private func openAppSettings() {
         if let url = URL(string: UIApplication.openSettingsURLString) {
             openURL(url)
         }
+    }
+
+    private func openOnlineReviews(for report: FinePrintReport) {
+        let subject = report.serviceName ?? report.headline
+        let query = "\(subject) cancel subscription problems reddit trustpilot"
+        guard let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let url = URL(string: "https://www.google.com/search?q=\(encoded)") else { return }
+        openURL(url)
     }
 }

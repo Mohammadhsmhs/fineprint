@@ -4,12 +4,6 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-struct PendingPlanSelection: Identifiable {
-    let id = UUID()
-    let rawText: String
-    let plans: [DetectedPlan]
-}
-
 @Observable
 @MainActor
 final class VaultViewModel {
@@ -17,7 +11,6 @@ final class VaultViewModel {
     private(set) var isScanning = false
     var errorMessage: String?
     var selectedScan: SavedScan?
-    var pendingPlanSelection: PendingPlanSelection?
     var isShowingPasteSheet = false
     var needsReminderSettings = false
     var scheduledDates: [UUID: Date] = [:]
@@ -27,20 +20,17 @@ final class VaultViewModel {
     private let analyzer: any TrapAnalyzerProtocol
     private let imageExtractor: any ImageTextExtractorProtocol
     private let reminderScheduler: any ReminderSchedulerProtocol
-    private let planExtractor: any PlanCatalogExtractorProtocol
 
     init(
         vaultStore: any VaultStoreProtocol,
         analyzer: any TrapAnalyzerProtocol,
         imageExtractor: any ImageTextExtractorProtocol,
-        reminderScheduler: any ReminderSchedulerProtocol,
-        planExtractor: any PlanCatalogExtractorProtocol = PlanCatalogExtractor()
+        reminderScheduler: any ReminderSchedulerProtocol
     ) {
         self.vaultStore = vaultStore
         self.analyzer = analyzer
         self.imageExtractor = imageExtractor
         self.reminderScheduler = reminderScheduler
-        self.planExtractor = planExtractor
     }
 
     var totalYearlyGBPCaught: Int { scans.reduce(0) { $0 + $1.report.estimatedYearlyGBP } }
@@ -89,17 +79,6 @@ final class VaultViewModel {
         await runScan { text }
     }
 
-    func analyzeSelectedPlan(_ selected: DetectedPlan?) async {
-        guard let pending = pendingPlanSelection else { return }
-        pendingPlanSelection = nil
-        let context = PlanCatalogExtractor.buildFocusedContext(
-            rawText: pending.rawText,
-            allPlans: pending.plans,
-            selectedPlan: selected
-        )
-        await completeAnalysis(with: context)
-    }
-
     func scheduleReminder(for scan: SavedScan) async {
         needsReminderSettings = false
         do {
@@ -138,22 +117,6 @@ final class VaultViewModel {
         errorMessage = nil
         do {
             let text = try await textProvider()
-            let plans = planExtractor.extractPlans(from: text)
-            if plans.count >= 2 {
-                isScanning = false
-                pendingPlanSelection = PendingPlanSelection(rawText: text, plans: plans)
-                return
-            }
-            await completeAnalysis(with: text)
-        } catch {
-            isScanning = false
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func completeAnalysis(with text: String) async {
-        isScanning = true
-        do {
             let report = try await analyzer.analyze(text: text)
             let scan = SavedScan(sourceSnippet: String(text.prefix(240)), report: report)
             try await vaultStore.save(scan)

@@ -6,6 +6,13 @@ public enum RiskLevel: String, Codable, Sendable, Equatable, CaseIterable {
     case low
 }
 
+public enum ReputationRating: String, Codable, Sendable, Equatable, CaseIterable {
+    case good
+    case mixed
+    case bad
+    case unknown
+}
+
 public struct FinePrintReport: Codable, Sendable, Equatable {
     public let riskLevel: RiskLevel
     public let headline: String
@@ -17,6 +24,10 @@ public struct FinePrintReport: Codable, Sendable, Equatable {
     public let dealVerdict: String?
     public let bestOption: String?
     public let captureTip: String?
+    public let engineName: String?
+    public let serviceName: String?
+    public let reputationWarning: String?
+    public let reputationRating: ReputationRating?
 
     public init(
         riskLevel: RiskLevel,
@@ -28,7 +39,11 @@ public struct FinePrintReport: Codable, Sendable, Equatable {
         summary: String,
         dealVerdict: String? = nil,
         bestOption: String? = nil,
-        captureTip: String? = nil
+        captureTip: String? = nil,
+        engineName: String? = nil,
+        serviceName: String? = nil,
+        reputationWarning: String? = nil,
+        reputationRating: ReputationRating? = nil
     ) {
         self.riskLevel = riskLevel
         self.headline = headline
@@ -40,12 +55,16 @@ public struct FinePrintReport: Codable, Sendable, Equatable {
         self.dealVerdict = dealVerdict
         self.bestOption = bestOption
         self.captureTip = captureTip
+        self.engineName = engineName
+        self.serviceName = serviceName
+        self.reputationWarning = reputationWarning
+        self.reputationRating = reputationRating
     }
 }
 
 public enum AnalysisPrompt {
     public static let systemPrompt = """
-        You are FinePrint, a consumer-protection analyst. Explain everything in plain, simple everyday English. Analyze the paywall, promo, email, or terms text. Spot hidden traps: weekly billing disguised as cheap (weekly × 52, monthly × 12), short trials that auto-renew, annual-billed-monthly early cancellation fees, non-refundable clauses, notice windows, or extra fees. Also judge Black Friday or promo price cuts (real savings vs teaser intro rates that jump later). When [USER SELECTED APPS] or [BEST VALUE MATH] context is provided, always name the selected app(s) in the headline and compare standalone vs bundle pricing in bestOption.
+        You are FinePrint, a consumer-protection analyst. Explain everything in plain, simple everyday English using 2-3 short sentences max per section. Analyze one app's checkout, billing cycles, paywall, promo, or terms text. Spot hidden traps: weekly billing disguised as cheap (weekly × 52, monthly × 12), short trials that auto-renew, annual-billed-monthly 50% early cancellation fees, non-refundable clauses, notice windows, or extra fees. Identify the company/app in serviceName (from Source URL or text), ALWAYS set reputationRating ("good" if users are happy and cancelling is easy, "mixed" if complaints exist, "bad" if scam-like behavior, hidden cancel flows, surprise charges, or users freezing bank cards, "unknown" only if service is unidentifiable), and ALWAYS write 1 blunt sentence in reputationWarning summarizing real user feedback or scam risk. Keep redFlags to 1-2 ultra-short sentences and compare billing cycles in bestOption.
         """
 
     public struct SampleCase: Identifiable, Sendable {
@@ -56,16 +75,13 @@ public enum AnalysisPrompt {
 
     public static let samples: [SampleCase] = [
         SampleCase(
-            id: "adobe-plans",
-            title: "Adobe Plans",
+            id: "billing-cycles",
+            title: "Billing Cycles",
             text: """
-            Adobe Creative Cloud Plans
-            Creative Cloud Pro: £56.98/month. Annual, billed monthly. Early cancellation fee applies (50% of remaining contract).
-            Photography Plan: £19.97/month. Includes Photoshop & Lightroom. Annual, billed monthly.
-            Photoshop: £21.98/month. Annual, billed monthly.
-            Lightroom: £11.98/month. Annual, billed monthly.
-            Premiere Pro: £21.98/month. Annual, billed monthly.
-            After Effects: £21.98/month. Annual, billed monthly.
+            Choose your billing cycle:
+            Monthly: £32.99/month, cancel anytime.
+            Annual, billed monthly: £21.98/month. Early cancellation fee applies (50% of remaining contract).
+            Annual, prepaid: £239.99/year. Save vs monthly.
             """
         ),
         SampleCase(

@@ -11,149 +11,182 @@ public struct TrapDeckView: View {
     private var hasDealCard: Bool { report.dealVerdict != nil || report.bestOption != nil }
     private var pageCount: Int { hasDealCard ? 3 : 2 }
 
+    private var feedbackStyle: (title: String, icon: String, color: Color) {
+        let rating = report.reputationRating ?? (report.reputationWarning != nil ? .bad : .unknown)
+        switch rating {
+        case .good: return ("Good Rep", "hand.thumbsup.fill", RiskLevel.low.color)
+        case .mixed: return ("Mixed Reviews", "exclamationmark.bubble.fill", RiskLevel.medium.color)
+        case .bad: return ("Bad Rep", "hand.thumbsdown.fill", RiskLevel.high.color)
+        case .unknown: return ("Unverified", "questionmark.circle", .white.opacity(0.65))
+        }
+    }
+
     public var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             TabView(selection: $currentPage) {
                 overviewCard.tag(0)
                 detailsCard.tag(1)
                 if hasDealCard { dealCard.tag(2) }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 315)
+            .frame(height: 385)
             .onChange(of: currentPage) { _, _ in Haptics.lightTap() }
 
-            pageDots
+            HStack {
+                pageDots
+                Spacer()
+                if let engine = report.engineName {
+                    Text(engine).font(.caption2).foregroundStyle(.white.opacity(0.38))
+                }
+            }
+            .padding(.horizontal, 4)
         }
     }
 
     private var overviewCard: some View {
-        deckCard(accent: report.riskLevel.color) {
+        let feedback = feedbackStyle
+        let feedbackNote = report.reputationWarning ?? report.summary
+
+        return deckCard {
             HStack {
                 Label(report.riskLevel.badgeTitle, systemImage: report.riskLevel.symbolName)
                     .font(.caption.weight(.bold)).foregroundStyle(report.riskLevel.color)
-                    .padding(.horizontal, 11).padding(.vertical, 6)
-                    .background(report.riskLevel.color.opacity(0.16), in: Capsule())
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(report.riskLevel.color.opacity(0.14), in: Capsule())
                 Spacer()
                 if report.daysUntilCharge > 0 {
-                    Text("Charges in \(report.daysUntilCharge)d")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.white.opacity(0.09), in: Capsule())
+                    Text("\(report.daysUntilCharge)d free").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.65))
                 }
             }
+
             Spacer(minLength: 4)
+
             VStack(alignment: .leading, spacing: 6) {
-                Text("Yearly Cost").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
                 Text(report.trueAnnualCost)
-                    .font(.system(size: 36, weight: .heavy, design: .rounded))
+                    .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .foregroundStyle(report.riskLevel.gradient)
-                    .contentTransition(.numericText())
-                    .minimumScaleFactor(0.8).lineLimit(1)
+                    .contentTransition(.numericText()).minimumScaleFactor(0.75).lineLimit(1)
+                Text(report.headline)
+                    .font(.title3.weight(.bold)).foregroundStyle(.white)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(report.headline)
-                .font(.title3.weight(.bold)).foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(report.summary)
-                .font(.subheadline).foregroundStyle(.white.opacity(0.72))
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
-            swipeHint("Swipe for details", targetPage: 1)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("WHAT USERS SAY")
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(.white.opacity(0.5))
+                    Spacer()
+                    Label(feedback.title, systemImage: feedback.icon)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(feedback.color)
+                }
+                Text(feedbackNote)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.92))
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(feedback.color.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            Spacer(minLength: 2)
+            swipeHint("Swipe for full details", targetPage: 1)
         }
     }
 
     private var detailsCard: some View {
-        deckCard(accent: report.riskLevel.color) {
-            Text(report.captureTip != nil ? "How To Scan Better" : (report.riskLevel == .low ? "Good News" : "What We Found"))
+        let feedback = feedbackStyle
+        let needsCaptureTip = report.estimatedYearlyGBP == 0 && report.captureTip != nil
+
+        return deckCard {
+            Text(needsCaptureTip ? "How To Scan Better" : (report.riskLevel == .low ? "Good News" : "Details"))
                 .font(.title3.weight(.bold)).foregroundStyle(.white)
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(report.redFlags.enumerated()), id: \.offset) { _, flag in
-                    HStack(alignment: .top, spacing: 11) {
-                        Image(systemName: report.riskLevel == .low ? "checkmark" : "bolt.fill")
-                            .font(.system(size: 11, weight: .bold)).foregroundStyle(report.riskLevel.color)
-                            .frame(width: 24, height: 24)
-                            .background(report.riskLevel.color.opacity(0.16), in: Circle())
-                        Text(flag)
-                            .font(.subheadline).foregroundStyle(.white.opacity(0.92))
-                            .fixedSize(horizontal: false, vertical: true)
+
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(report.summary)
+                        .font(.subheadline).foregroundStyle(.white.opacity(0.88))
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    ForEach(Array(report.redFlags.prefix(2).enumerated()), id: \.offset) { _, flag in
+                        HStack(alignment: .top, spacing: 10) {
+                            Circle().fill(report.riskLevel.color).frame(width: 6, height: 6).padding(.top, 7)
+                            Text(flag).font(.subheadline).foregroundStyle(.white.opacity(0.82))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+
+                    if let warning = report.reputationWarning {
+                        calloutBox(title: "What Users Say · \(feedback.title)", text: warning, color: feedback.color)
+                    }
+                    if needsCaptureTip, let tip = report.captureTip {
+                        calloutBox(title: "Tip", text: tip, color: RiskLevel.medium.color)
                     }
                 }
-                if let tip = report.captureTip {
-                    Label(tip, systemImage: "lightbulb.fill")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(RiskLevel.medium.color)
-                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RiskLevel.medium.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 4)
-            if hasDealCard { swipeHint("Swipe for deal check", targetPage: 2) }
+
+            if hasDealCard { swipeHint("Swipe for best deal", targetPage: 2) }
         }
     }
 
     private var dealCard: some View {
-        deckCard(accent: RiskLevel.low.color) {
-            Label("Deal Check", systemImage: "tag.fill")
-                .font(.title3.weight(.bold)).foregroundStyle(.white)
-            VStack(alignment: .leading, spacing: 14) {
-                if let bestOption = report.bestOption {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Best Choice").font(.caption.weight(.bold)).foregroundStyle(RiskLevel.low.color)
-                        Text(bestOption).font(.body.weight(.semibold)).foregroundStyle(.white)
-                            .fixedSize(horizontal: false, vertical: true)
+        deckCard {
+            Text("Best Deal").font(.title3.weight(.bold)).foregroundStyle(.white)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let bestOption = report.bestOption {
+                        calloutBox(title: "Best Choice", text: bestOption, color: RiskLevel.low.color)
                     }
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RiskLevel.low.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                if let dealVerdict = report.dealVerdict {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Promo Verdict").font(.caption.weight(.bold)).foregroundStyle(.white.opacity(0.58))
-                        Text(dealVerdict).font(.subheadline).foregroundStyle(.white.opacity(0.9))
-                            .fixedSize(horizontal: false, vertical: true)
+                    if let dealVerdict = report.dealVerdict {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Promo Check").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.5))
+                            Text(dealVerdict).font(.subheadline).foregroundStyle(.white.opacity(0.88))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 4)
         }
     }
 
-    private func deckCard<Content: View>(accent: Color, @ViewBuilder content: () -> Content) -> some View {
+    private func calloutBox(title: String, text: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption.weight(.bold)).foregroundStyle(color)
+            Text(text).font(.subheadline).foregroundStyle(.white.opacity(0.92))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func deckCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 14) { content() }
-            .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background {
-                ZStack {
-                    Theme.surface
-                    RadialGradient(colors: [accent.opacity(0.22), .clear], center: .topLeading, startRadius: 10, endRadius: 260)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
-                    .strokeBorder(Theme.specularBorder(tint: accent), lineWidth: Theme.cardBorderWidth)
-            )
+            .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous).strokeBorder(Color.white.opacity(0.09), lineWidth: 1))
             .padding(.horizontal, 2)
     }
 
     private func swipeHint(_ title: String, targetPage: Int) -> some View {
-        Button {
-            withAnimation(Theme.revealSpring) { currentPage = targetPage }
-        } label: {
+        Button { withAnimation(Theme.revealSpring) { currentPage = targetPage } } label: {
             HStack(spacing: 4) { Spacer(); Text(title); Image(systemName: "arrow.right") }
-                .font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
+                .font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.45))
         }
         .buttonStyle(.plain)
     }
 
     private var pageDots: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 6) {
             ForEach(0..<pageCount, id: \.self) { index in
-                Button {
-                    withAnimation(Theme.revealSpring) { currentPage = index }
-                } label: {
+                Button { withAnimation(Theme.revealSpring) { currentPage = index } } label: {
                     Capsule()
                         .fill(index == currentPage ? report.riskLevel.color : Color.white.opacity(0.22))
-                        .frame(width: index == currentPage ? 22 : 7, height: 7)
+                        .frame(width: index == currentPage ? 20 : 6, height: 6)
                 }
                 .buttonStyle(.plain)
             }

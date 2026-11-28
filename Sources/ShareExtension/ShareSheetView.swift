@@ -4,7 +4,6 @@ import UIKit
 struct ShareSheetView: View {
     enum ScanPhase: Equatable {
         case scanning
-        case choosePlans(rawText: String, plans: [DetectedPlan])
         case loaded(FinePrintReport)
         case failed(String)
     }
@@ -22,7 +21,6 @@ struct ShareSheetView: View {
 
     private let extractor = ShareInputExtractor()
     private let ocrService: any ImageTextExtractorProtocol = VisionImageExtractor()
-    private let planExtractor: any PlanCatalogExtractorProtocol = PlanCatalogExtractor()
     private let analyzer: any TrapAnalyzerProtocol = ResilientTrapAnalyzer()
     private let vault: any VaultStoreProtocol = SharedVaultStore()
     private let reminderService: any ReminderSchedulerProtocol = EventKitReminderService()
@@ -37,13 +35,6 @@ struct ShareSheetView: View {
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous).strokeBorder(Theme.specularBorder(tint: Theme.electricCrimson), lineWidth: 1))
                             .transition(.opacity)
-                    case .choosePlans(let rawText, let plans):
-                        PlanPickerView(plans: plans) { selected in
-                            let context = PlanCatalogExtractor.buildFocusedContext(rawText: rawText, allPlans: plans, selectedPlan: selected)
-                            phase = .scanning
-                            Task { await analyzeAndSave(text: context) }
-                        }
-                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     case .loaded(let report):
                         TrapDeckView(report: report).transition(.opacity.combined(with: .scale(scale: 0.96)))
                         actionButtons(for: report).transition(.opacity)
@@ -54,6 +45,7 @@ struct ShareSheetView: View {
                 .animation(Theme.revealSpring, value: phase)
                 .padding()
             }
+            .padding(20)
             .background { Theme.canvasBackground }
             .navigationTitle("FinePrint")
             .navigationBarTitleDisplayMode(.inline)
@@ -112,11 +104,8 @@ struct ShareSheetView: View {
             Text("Couldn't Scan This Page").font(.headline.weight(.bold)).foregroundStyle(.white)
             Text(message).font(.subheadline).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
             Text("Tip: 1. Tap Buy / Choose Plan on the website first.\n2. Share that checkout page — or take a screenshot of the price popup and share the screenshot.")
-                .font(.footnote)
-                .foregroundStyle(.white.opacity(0.62))
-                .multilineTextAlignment(.leading)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.footnote).foregroundStyle(.white.opacity(0.62)).multilineTextAlignment(.leading)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .padding(24).frame(maxWidth: .infinity)
@@ -132,21 +121,8 @@ struct ShareSheetView: View {
             case .imageData(let data): rawText = try await ocrService.extractText(from: data)
             case .text(let text): rawText = text
             }
-            let plans = planExtractor.extractPlans(from: rawText)
-            if plans.count >= 2 {
-                withAnimation(Theme.revealSpring) { phase = .choosePlans(rawText: rawText, plans: plans) }
-                return
-            }
-            await analyzeAndSave(text: rawText)
-        } catch {
-            withAnimation(Theme.revealSpring) { phase = .failed(error.localizedDescription) }
-        }
-    }
-
-    private func analyzeAndSave(text: String) async {
-        do {
-            let report = try await analyzer.analyze(text: text)
-            let scan = SavedScan(sourceSnippet: String(text.prefix(240)), report: report)
+            let report = try await analyzer.analyze(text: rawText)
+            let scan = SavedScan(sourceSnippet: String(rawText.prefix(240)), report: report)
             try? await vault.save(scan)
             withAnimation(Theme.revealSpring) { phase = .loaded(report) }
             Haptics.reveal(for: report.riskLevel)

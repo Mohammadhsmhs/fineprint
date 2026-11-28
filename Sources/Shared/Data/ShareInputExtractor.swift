@@ -91,7 +91,8 @@ public struct ShareInputExtractor {
         let stripped = await Task.detached(priority: .userInitiated) {
             Self.stripHTML(html)
         }.value
-        return stripped.isEmpty ? nil : stripped
+        guard !stripped.isEmpty else { return nil }
+        return "Source URL: \(url.absoluteString)\n\(stripped)"
     }
 
     private func loadWithTimeout<T: Sendable>(
@@ -126,9 +127,14 @@ public struct ShareInputExtractor {
                     finish(.success(nil))
                     return
                 }
+                let pageURL = (results["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let urlLine = pageURL.isEmpty ? "" : "Source URL: \(pageURL)"
+                let policyLines = ((results["policyLinks"] as? [String]) ?? [])
+                    .prefix(3)
+                    .map { "Policy URL: \($0)" }
                 let title = (results["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 let body = (results["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let combined = [title, body].filter { !$0.isEmpty }.joined(separator: "\n")
+                let combined = ([urlLine] + policyLines + [title, body]).filter { !$0.isEmpty }.joined(separator: "\n")
                 finish(.success(combined.isEmpty ? nil : combined))
             }
         }

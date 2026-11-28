@@ -124,25 +124,29 @@ final class FinePrintTests: XCTestCase {
         XCTAssertNil(decoded.bestOption)
     }
 
-    func testAdobeSingleAppExtractionAndBundleRecommendation() async throws {
-        let adobeSample = try XCTUnwrap(AnalysisPrompt.samples.first { $0.id == "adobe-plans" }?.text)
-        let extractor = PlanCatalogExtractor()
-        let plans = extractor.extractPlans(from: adobeSample)
+    func testHeuristicAnalyzerComparesSingleAppBillingCycles() async throws {
+        let cyclesSample = try XCTUnwrap(AnalysisPrompt.samples.first { $0.id == "billing-cycles" }?.text)
+        let report = try await HeuristicTrapAnalyzer().analyze(text: cyclesSample)
 
-        XCTAssertGreaterThanOrEqual(plans.count, 5)
-        let photoshop = try XCTUnwrap(plans.first { $0.name == "Photoshop" })
+        XCTAssertEqual(report.riskLevel, .high)
+        XCTAssertEqual(report.estimatedYearlyGBP, 240)
+        XCTAssertTrue(report.bestOption?.contains("Annual") == true)
+        XCTAssertTrue(report.bestOption?.contains("£156/yr") == true)
+        XCTAssertTrue(report.redFlags.contains { $0.contains("12-month lock-in") })
+    }
 
-        let photoContext = PlanCatalogExtractor.buildFocusedContext(
-            rawText: adobeSample,
-            allPlans: plans,
-            selectedPlan: photoshop
-        )
-        let photoReport = try await HeuristicTrapAnalyzer().analyze(text: photoContext)
-        XCTAssertTrue(photoReport.headline.contains("Photoshop"))
-        XCTAssertEqual(photoReport.estimatedYearlyGBP, 264)
-        XCTAssertTrue(photoReport.bestOption?.contains("Photography Plan") == true)
-        XCTAssertTrue(photoReport.bestOption?.contains("£24/yr") == true)
-        XCTAssertTrue(photoReport.redFlags.contains { $0.contains("12-month lock-in") })
+    func testHeuristicAnalyzerGuidesUserOnMultiAppCatalogPage() async throws {
+        let catalogPage = """
+        Plan A: £56.98/month
+        Plan B: £21.98/month
+        Plan C: £19.97/month
+        Plan D: £11.98/month
+        Plan E: £9.99/month
+        """
+        let report = try await HeuristicTrapAnalyzer().analyze(text: catalogPage)
+        XCTAssertEqual(report.headline, "Pick One App First")
+        XCTAssertEqual(report.trueAnnualCost, "Too many plans on page")
+        XCTAssertNotNil(report.captureTip)
     }
 
     func testHeuristicAnalyzerGuidesUserWhenNoPricingTermsFound() async throws {
@@ -157,5 +161,84 @@ final class FinePrintTests: XCTestCase {
         let fairReport = try await HeuristicTrapAnalyzer().analyze(text: fairOffer)
         XCTAssertEqual(fairReport.riskLevel, .low)
         XCTAssertNil(fairReport.captureTip)
+    }
+
+    func testGeminiFlashResponseDecoding() throws {
+        let payload = """
+        {
+          "candidates": [{
+            "content": {
+              "parts": [{
+                "text": "```json\\n{\\"riskLevel\\":\\"high\\",\\"headline\\":\\"£264/yr Lock-In Trap\\",\\"trueAnnualCost\\":\\"£263.76 / year\\",\\"estimatedYearlyGBP\\":263.8,\\"daysUntilCharge\\":0,\\"redFlags\\":[\\"50% early cancellation fee\\"],\\"summary\\":\\"Prepay annually to save.\\",\\"dealVerdict\\":null,\\"bestOption\\":\\"Annual prepaid saves £156/yr\\",\\"captureTip\\":null,\\"serviceName\\":\\"Simmer Eats\\",\\"reputationWarning\\":\\"Users report hard-to-find cancel flows and having to freeze cards.\\",\\"reputationRating\\":\\"bad\\"}\\n```"
+              }]
+            }
+          }]
+        }
+        """
+        let data = try XCTUnwrap(payload.data(using: .utf8))
+        let report = try GeminiFlashAnalyzer.decodeReport(from: data)
+
+        XCTAssertEqual(report.riskLevel, .high)
+        XCTAssertEqual(report.estimatedYearlyGBP, 264)
+        XCTAssertEqual(report.bestOption, "Annual prepaid saves £156/yr")
+        XCTAssertNil(report.dealVerdict)
+        XCTAssertNil(report.captureTip)
+        XCTAssertEqual(report.serviceName, "Simmer Eats")
+        XCTAssertEqual(report.reputationWarning, "Users report hard-to-find cancel flows and having to freeze cards.")
+        XCTAssertEqual(report.reputationRating, .bad)
+        XCTAssertEqual(report.engineName, "Gemini Flash")
+    }
+
+    func testHeuristicAnalyzerAvoidsSameCadenceRepetition() async throws {
+        let twoMonthlyPlans = "Monthly cancel anytime £32.99/month or Annual billed monthly £21.98/month."
+        let report = try await HeuristicTrapAnalyzer().analyze(text: twoMonthlyPlans)
+
+        XCTAssertEqual(report.estimatedYearlyGBP, 264)
+        XCTAssertNotNil(report.bestOption)
+        XCTAssertFalse(report.bestOption?.contains("Pick Monthly") == true)
+        XCTAssertTrue(report.bestOption?.contains("Cheaper option") == true)
+    }
+
+    func testTrackedSubscriptionMonthlyAndYearlyMath() {
+        let weekly = TrackedSubscription(name: "Meal Box", priceGBP: 10.0, billingCycle: .weekly)
+        XCTAssertEqual(weekly.yearlyCostGBP, 520.0, accuracy: 0.01)
+        XCTAssertEqual(weekly.monthlyCostGBP, 520.0 / 12.0, accuracy: 0.01)
+
+        let annual = TrackedSubscription(name: "Cloud Storage", priceGBP: 120.0, billingCycle: .yearly)
+        XCTAssertEqual(annual.yearlyCostGBP, 120.0, accuracy: 0.01)
+        XCTAssertEqual(annual.monthlyCostGBP, 10.0, accuracy: 0.01)
+    }
+
+    func testSharedSubscriptionStoreRoundTripAndDelete() async throws {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FinePrintSubs-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let store = SharedSubscriptionStore(directoryURL: tempDir)
+        let sub = TrackedSubscription(
+            name: "Music Pro",
+            priceGBP: 10.99,
+            billingCycle: .monthly,
+            nextBillingDate: Date(timeIntervalSince1970: 1_765_000_000),
+            createdAt: Date(timeIntervalSince1970: 1_764_336_000)
+        )
+
+        try await store.save(sub)
+        let loaded = try await store.loadSubscriptions()
+        XCTAssertEqual(loaded, [sub])
+
+        try await store.delete(id: sub.id)
+        let afterDelete = try await store.loadSubscriptions()
+        XCTAssertTrue(afterDelete.isEmpty)
+    }
+
+    func testWebsiteContextEnricherExtractsPolicySentencesAndBrand() throws {
+        let url = try XCTUnwrap(URL(string: "https://www.example-mealbox.co.uk/plans"))
+        XCTAssertEqual(WebsiteContextEnricher.brandTerm(from: url), "example mealbox")
+
+        let pageText = "Welcome to our site. You must cancel before Wednesday 11pm cutoff to avoid being charged for next week. Our delivery boxes are recyclable."
+        let extracted = WebsiteContextEnricher.extractPolicySentences(from: pageText)
+        XCTAssertTrue(extracted.contains("Wednesday 11pm cutoff"))
+        XCTAssertFalse(extracted.contains("recyclable"))
     }
 }

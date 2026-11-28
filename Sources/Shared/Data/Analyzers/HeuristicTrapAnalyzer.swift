@@ -1,7 +1,7 @@
 import Foundation
 
 public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
-    private enum Cadence {
+    private enum Cadence: Hashable {
         case weekly, biweekly, monthly, quarterly, yearly
 
         var multiplier: Double {
@@ -25,7 +25,7 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
         }
     }
 
-    private struct PriceMatch {
+    private struct PriceMatch: Hashable {
         let symbol: String
         let amount: Double
         let cadence: Cadence
@@ -40,31 +40,15 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
     public func analyze(text: String) async throws -> FinePrintReport {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw FinePrintError.emptyInput }
-
-        let selectedApps = extractTag("USER SELECTED APPS", from: trimmed)
-        let selectedGBP = extractTag("SELECTED ANNUAL GBP", from: trimmed).flatMap(Int.init)
-        let selectedDisplay = extractTag("SELECTED ANNUAL DISPLAY", from: trimmed)
-        let selectedBestMath = extractTag("BEST VALUE MATH", from: trimmed)
-        let bodyText = trimmed.components(separatedBy: "[RAW PAGE TEXT]\n").last ?? trimmed
-
-        let lowered = bodyText.lowercased()
-        let sortedByCost = allRecurringPrices(in: lowered).sorted { $0.annualGBP < $1.annualGBP }
-        let cheapest = sortedByCost.first
-        let priciest = sortedByCost.last
-
+        let checkoutPart = trimmed.components(separatedBy: "[WEBSITE CANCELLATION POLICY]").first ?? trimmed
+        let lowered = trimmed.lowercased()
+        let distinctPrices = Array(Set(allRecurringPrices(in: checkoutPart.lowercased()))).sorted { $0.annualGBP < $1.annualGBP }
+        let cheapest = distinctPrices.first
+        let priciest = distinctPrices.last
         let trialDays = extractTrialDays(in: lowered)
         let hasOneTimePrice = lowered.range(of: #"[£$€]\s?\d+(?:\.\d{1,2})?"#, options: .regularExpression) != nil
-        let nonNegated = lowered
-            .replacingOccurrences(of: "no auto-renew", with: "")
-            .replacingOccurrences(of: "no auto renew", with: "")
-            .replacingOccurrences(of: "not auto-renew", with: "")
-        let hasAutoRenew = hasAny(nonNegated, ["auto-renew", "auto renew", "renews automatically", "automatically renew", "unless cancel"])
-        let hasContractTrap = hasAny(lowered, ["annual, billed monthly", "early cancellation", "cancellation fee", "50% of remaining", "remaining contract"])
-        let hasNonRefundable = hasAny(lowered, ["non-refundable", "nonrefundable", "no refund", "final sale"])
-        let hasNoticeWindow = hasAny(lowered, ["hours before", "days written notice", "days notice", "notice required", "before trial ends"])
-        let hasExtraFee = hasAny(lowered, ["platform fee", "admin fee", "service fee", "activation fee", "processing fee"])
 
-        if sortedByCost.isEmpty && !hasOneTimePrice && trialDays == 0 && selectedGBP == nil {
+        if distinctPrices.isEmpty && !hasOneTimePrice && trialDays == 0 {
             return FinePrintReport(
                 riskLevel: .medium,
                 headline: "No Checkout Terms Found",
@@ -76,13 +60,40 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
                     "Open the plan's Buy / Checkout popup first, or screenshot the payment screen."
                 ],
                 summary: "Tap Buy or Choose Plan on the website first, then share that checkout screen or a screenshot.",
-                captureTip: "Tap Buy or Choose Plan on the website first (or screenshot the payment popup), then share that screen to FinePrint."
+                captureTip: "Tap Buy or Choose Plan on the website first (or screenshot the payment popup), then share that screen to FinePrint.",
+                engineName: "Offline"
             )
         }
 
-        let bestOption = selectedBestMath ?? makeBestOption(cheapest: cheapest, priciest: priciest)
+        if distinctPrices.count >= 5 {
+            return FinePrintReport(
+                riskLevel: .medium,
+                headline: "Pick One App First",
+                trueAnnualCost: "Too many plans on page",
+                estimatedYearlyGBP: 0,
+                daysUntilCharge: 0,
+                redFlags: [
+                    "This page lists \(distinctPrices.count) different plans instead of one app's billing cycles.",
+                    "FinePrint works best on a single app's Buy / Checkout popup."
+                ],
+                summary: "Select one app on the website first (tap Buy / Choose Plan), then share that checkout screen or a screenshot.",
+                captureTip: "Tap Buy on the single app you want so only its Monthly / Annual billing cycles show, then share that page or screenshot it.",
+                engineName: "Offline"
+            )
+        }
+
+        let nonNegated = lowered.replacingOccurrences(of: "no auto-renew", with: "")
+            .replacingOccurrences(of: "no auto renew", with: "")
+            .replacingOccurrences(of: "not auto-renew", with: "")
+        let hasAutoRenew = hasAny(nonNegated, ["auto-renew", "auto renew", "renews automatically", "automatically renew", "unless cancel"])
+        let hasContractTrap = hasAny(lowered, ["annual, billed monthly", "early cancellation", "cancellation fee", "50% of remaining", "remaining contract"])
+        let hasNonRefundable = hasAny(lowered, ["non-refundable", "nonrefundable", "no refund", "final sale"])
+        let hasNoticeWindow = hasAny(lowered, ["hours before", "days written notice", "days notice", "notice required", "before trial ends"])
+        let hasExtraFee = hasAny(lowered, ["platform fee", "admin fee", "service fee", "activation fee", "processing fee"])
+
+        let bestOption = makeBestOption(cheapest: cheapest, priciest: priciest)
         let dealVerdict = makeDealVerdict(in: lowered, priciest: priciest)
-        let primary = (bestOption != nil && selectedGBP == nil) ? cheapest : priciest
+        let primary = bestOption != nil ? cheapest : priciest
 
         var flags: [String] = []
         if let priciest, priciest.cadence == .weekly || priciest.cadence == .biweekly {
@@ -95,7 +106,7 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
         if hasNoticeWindow && flags.count < 3 { flags.append("Requires advance notice to cancel in time.") }
         if hasExtraFee && flags.count < 3 { flags.append("Extra fees add to the advertised price.") }
 
-        let yearlyGBP = selectedGBP ?? primary?.annualGBP ?? 0
+        let yearlyGBP = primary?.annualGBP ?? 0
         let risk: RiskLevel = {
             if (priciest?.cadence == .weekly && (priciest?.annualGBP ?? 0) >= 100)
                 || (yearlyGBP >= 180 && bestOption == nil) || (trialDays > 0 && hasAutoRenew) || hasContractTrap { return .high }
@@ -103,49 +114,43 @@ public struct HeuristicTrapAnalyzer: TrapAnalyzerProtocol {
             return .low
         }()
 
-        let costLabel = selectedDisplay ?? primary.map { "\(currency($0.annualAmount, $0.symbol)) / year" } ?? "None detected"
-        let headline: String = {
-            if let selectedApps { return "\(selectedApps): £\(yearlyGBP)/yr" }
-            switch risk {
-            case .high: return yearlyGBP > 0 ? "£\(yearlyGBP)/yr Auto-Renewal Trap" : "High-Risk Renewal Trap"
-            case .medium: return yearlyGBP > 0 ? "£\(yearlyGBP)/yr Recurring Plan" : "Check These Terms"
-            case .low: return "No Hidden Trap Spotted"
-            }
-        }()
-        let summary: String = {
-            if let selectedApps, let bestOption { return "For \(selectedApps): \(bestOption)" }
-            switch risk {
-            case .high:
-                if trialDays > 0, let primary {
-                    return "After your \(trialDays)-day trial, this charges \(currency(primary.annualAmount, primary.symbol))/yr automatically—set a reminder now."
-                }
-                return hasContractTrap
+        let costLabel = primary.map { "\(currency($0.annualAmount, $0.symbol)) / year" } ?? "None detected"
+        let headline: String = switch risk {
+        case .high: yearlyGBP > 0 ? "£\(yearlyGBP)/yr Auto-Renewal Trap" : "High-Risk Renewal Trap"
+        case .medium: yearlyGBP > 0 ? "£\(yearlyGBP)/yr Recurring Plan" : "Check These Terms"
+        case .low: "No Hidden Trap Spotted"
+        }
+        let summary: String = switch risk {
+        case .high:
+            trialDays > 0 && primary != nil
+                ? "After your \(trialDays)-day trial, this charges \(currency(primary!.annualAmount, primary!.symbol))/yr automatically—set a reminder now."
+                : (hasContractTrap
                     ? "Watch out: 'annual, billed monthly' locks you into a 12-month contract worth £\(yearlyGBP)/yr."
-                    : "Watch out: recurring charges and strict cancellation terms could cost you £\(yearlyGBP) a year."
-            case .medium: return bestOption != nil ? "Compare the plans on the Deal Check card before buying." : "Some recurring terms apply—check how to cancel before paying."
-            case .low: return "No sneaky weekly billing or forced auto-renewal trap showed up here."
-            }
-        }()
+                    : "Watch out: recurring charges and strict cancellation terms could cost you £\(yearlyGBP) a year.")
+        case .medium: bestOption != nil ? "Compare the billing cycles on the Deal Check card before buying." : "Some recurring terms apply—check how to cancel before paying."
+        case .low: "No sneaky weekly billing or forced auto-renewal trap showed up here."
+        }
 
+        let repRating: ReputationRating = risk == .high ? .bad : (risk == .medium ? .mixed : .good)
+        let repNote = risk == .high
+            ? "Scam-like billing pattern detected — check online reviews before paying."
+            : (risk == .medium ? "Recurring billing terms apply — check reviews for cancel ease." : "Transparent terms with no sneaky renewal trap.")
         return FinePrintReport(
             riskLevel: risk, headline: headline, trueAnnualCost: costLabel,
             estimatedYearlyGBP: yearlyGBP, daysUntilCharge: trialDays,
             redFlags: flags.isEmpty ? ["No recurring trap or forced auto-renewal found."] : Array(flags.prefix(3)),
-            summary: summary, dealVerdict: dealVerdict, bestOption: bestOption
+            summary: summary, dealVerdict: dealVerdict, bestOption: bestOption,
+            engineName: "Offline", reputationWarning: repNote, reputationRating: repRating
         )
-    }
-
-    private func extractTag(_ name: String, from text: String) -> String? {
-        let prefix = "[\(name): "
-        guard let line = text.components(separatedBy: .newlines).first(where: { $0.hasPrefix(prefix) && $0.hasSuffix("]") }) else { return nil }
-        let value = String(line.dropFirst(prefix.count).dropLast()).trimmingCharacters(in: .whitespacesAndNewlines)
-        return value.isEmpty ? nil : value
     }
 
     private func makeBestOption(cheapest: PriceMatch?, priciest: PriceMatch?) -> String? {
         guard let cheapest, let priciest, cheapest.annualGBP < priciest.annualGBP else { return nil }
         let savings = priciest.annualGBP - cheapest.annualGBP
         guard savings >= 5 else { return nil }
+        if cheapest.cadence == priciest.cadence {
+            return "Cheaper option (\(currency(cheapest.annualAmount, cheapest.symbol))/yr) saves £\(savings)/yr vs \(currency(priciest.annualAmount, priciest.symbol))/yr."
+        }
         return "Pick \(cheapest.cadence.label) (\(currency(cheapest.annualAmount, cheapest.symbol))/yr) — saves £\(savings)/yr vs \(priciest.cadence.label)."
     }
 

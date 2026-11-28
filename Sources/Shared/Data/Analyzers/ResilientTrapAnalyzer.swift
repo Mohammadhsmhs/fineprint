@@ -5,14 +5,24 @@ public struct ResilientTrapAnalyzer: TrapAnalyzerProtocol {
     private let strategyTimeoutSeconds: Double
 
     public init(
-        chain: [any TrapAnalyzerProtocol] = [
-            AppleIntelligenceAnalyzer(),
-            GeminiFlashAnalyzer(),
-            HeuristicTrapAnalyzer()
-        ],
-        strategyTimeoutSeconds: Double = 6.0
+        chain: [any TrapAnalyzerProtocol]? = nil,
+        strategyTimeoutSeconds: Double = 12.0
     ) {
-        self.chain = chain
+        if let chain {
+            self.chain = chain
+        } else if SecretsLoader.geminiAPIKey() != nil {
+            self.chain = [
+                GeminiFlashAnalyzer(),
+                AppleIntelligenceAnalyzer(),
+                HeuristicTrapAnalyzer()
+            ]
+        } else {
+            self.chain = [
+                AppleIntelligenceAnalyzer(),
+                GeminiFlashAnalyzer(),
+                HeuristicTrapAnalyzer()
+            ]
+        }
         self.strategyTimeoutSeconds = strategyTimeoutSeconds
     }
 
