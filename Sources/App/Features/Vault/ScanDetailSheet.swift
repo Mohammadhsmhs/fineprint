@@ -6,7 +6,10 @@ struct ScanDetailSheet: View {
     @Bindable var viewModel: VaultViewModel
     var subscriptionsViewModel: SubscriptionsViewModel?
     @Environment(\.openURL) private var openURL
-    @State private var isTracked = false
+
+    private var isTracked: Bool {
+        subscriptionsViewModel?.isTracked(report: scan.report) ?? false
+    }
 
     var body: some View {
         NavigationStack {
@@ -25,19 +28,7 @@ struct ScanDetailSheet: View {
                     }
 
                     if let subscriptionsViewModel {
-                        Button {
-                            Task {
-                                await subscriptionsViewModel.track(report: scan.report)
-                                withAnimation(Theme.revealSpring) { isTracked = true }
-                            }
-                        } label: {
-                            Label(
-                                isTracked ? "Tracked in Subscriptions" : "Track Subscription",
-                                systemImage: isTracked ? "checkmark.circle.fill" : "plus.circle"
-                            )
-                        }
-                        .buttonStyle(ObsidianGlassButtonStyle(tint: isTracked ? RiskLevel.low.color : .white))
-                        .disabled(isTracked)
+                        trackButton(using: subscriptionsViewModel)
                     }
 
                     Button {
@@ -85,8 +76,37 @@ struct ScanDetailSheet: View {
             } message: {
                 Text("Turn on Reminders for FinePrint in Settings, then come back and tap Remind Me to Cancel again.")
             }
+            .task { await subscriptionsViewModel?.load() }
         }
         .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private func trackButton(using subscriptionsViewModel: SubscriptionsViewModel) -> some View {
+        let label = Label(
+            isTracked ? "Tracked in Subscriptions" : "Track Subscription",
+            systemImage: isTracked ? "checkmark.circle.fill" : "plus.circle.fill"
+        )
+        if scan.report.daysUntilCharge == 0 {
+            Button {
+                Task { await subscriptionsViewModel.track(report: scan.report) }
+            } label: {
+                label
+            }
+            .buttonStyle(PrimaryGradientButtonStyle(
+                gradient: isTracked ? Theme.successGradient : Theme.brandGradient,
+                glowColor: isTracked ? RiskLevel.low.color : Theme.electricCrimson
+            ))
+            .disabled(isTracked)
+        } else {
+            Button {
+                Task { await subscriptionsViewModel.track(report: scan.report) }
+            } label: {
+                label
+            }
+            .buttonStyle(ObsidianGlassButtonStyle(tint: isTracked ? RiskLevel.low.color : .white))
+            .disabled(isTracked)
+        }
     }
 
     private var reminderButton: some View {

@@ -68,7 +68,12 @@ final class SubscriptionsViewModel {
         }
     }
 
+    func isTracked(report: FinePrintReport) -> Bool {
+        subscriptions.contains { $0.matches(report: report) }
+    }
+
     func track(report: FinePrintReport) async {
+        guard !isTracked(report: report) else { return }
         let subscription = TrackedSubscription.from(report: report)
         await save(subscription)
     }

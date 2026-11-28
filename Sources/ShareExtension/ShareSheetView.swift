@@ -18,11 +18,15 @@ struct ShareSheetView: View {
     @State private var needsReminderSettings = false
     @State private var isScheduling = false
     @State private var copiedCard = false
+    @State private var isTracked = false
+    @State private var isTracking = false
+    @State private var trackError: String?
 
     private let extractor = ShareInputExtractor()
     private let ocrService: any ImageTextExtractorProtocol = VisionImageExtractor()
     private let analyzer: any TrapAnalyzerProtocol = ResilientTrapAnalyzer()
     private let vault: any VaultStoreProtocol = SharedVaultStore()
+    private let subscriptionStore: any SubscriptionStoreProtocol = SharedSubscriptionStore()
     private let reminderService: any ReminderSchedulerProtocol = EventKitReminderService()
 
     var body: some View {
@@ -91,10 +95,34 @@ struct ShareSheetView: View {
             } else if let reminderError {
                 Text(reminderError).font(.caption).foregroundStyle(RiskLevel.high.color).frame(maxWidth: .infinity, alignment: .leading)
             }
+            trackButton(for: report)
+            if let trackError {
+                Text(trackError).font(.caption).foregroundStyle(RiskLevel.high.color).frame(maxWidth: .infinity, alignment: .leading)
+            }
             Button { copyCard(for: report) } label: {
                 Label(copiedCard ? "Copied 3x Card" : "Copy Shareable Trap Card", systemImage: copiedCard ? "checkmark.circle.fill" : "doc.on.doc.fill")
             }
             .buttonStyle(ObsidianGlassButtonStyle(tint: copiedCard ? RiskLevel.low.color : .white))
+        }
+    }
+
+    @ViewBuilder
+    private func trackButton(for report: FinePrintReport) -> some View {
+        let label = Group {
+            if isTracking { ProgressView().tint(.white) }
+            else { Label(isTracked ? "Tracked in Subscriptions" : "Track Subscription", systemImage: isTracked ? "checkmark.circle.fill" : "plus.circle.fill") }
+        }
+        if report.daysUntilCharge == 0 {
+            Button { Task { await trackSubscription(for: report) } } label: { label }
+                .buttonStyle(PrimaryGradientButtonStyle(
+                    gradient: isTracked ? Theme.successGradient : Theme.brandGradient,
+                    glowColor: isTracked ? RiskLevel.low.color : Theme.electricCrimson
+                ))
+                .disabled(isTracking || isTracked)
+        } else {
+            Button { Task { await trackSubscription(for: report) } } label: { label }
+                .buttonStyle(ObsidianGlassButtonStyle(tint: isTracked ? RiskLevel.low.color : .white))
+                .disabled(isTracking || isTracked)
         }
     }
 
@@ -124,10 +152,27 @@ struct ShareSheetView: View {
             let report = try await analyzer.analyze(text: rawText)
             let scan = SavedScan(sourceSnippet: String(rawText.prefix(240)), report: report)
             try? await vault.save(scan)
-            withAnimation(Theme.revealSpring) { phase = .loaded(report) }
+            let existingSubs = (try? await subscriptionStore.loadSubscriptions()) ?? []
+            withAnimation(Theme.revealSpring) {
+                isTracked = existingSubs.contains { $0.matches(report: report) }
+                phase = .loaded(report)
+            }
             Haptics.reveal(for: report.riskLevel)
         } catch {
             withAnimation(Theme.revealSpring) { phase = .failed(error.localizedDescription) }
+        }
+    }
+
+    private func trackSubscription(for report: FinePrintReport) async {
+        guard !isTracked else { return }
+        isTracking = true; trackError = nil
+        defer { isTracking = false }
+        do {
+            try await subscriptionStore.save(TrackedSubscription.from(report: report))
+            withAnimation(Theme.revealSpring) { isTracked = true }
+            Haptics.success()
+        } catch {
+            trackError = error.localizedDescription
         }
     }
 

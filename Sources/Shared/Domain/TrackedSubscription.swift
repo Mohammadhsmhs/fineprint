@@ -72,9 +72,18 @@ public struct TrackedSubscription: Codable, Sendable, Equatable, Identifiable {
         return max(0, Calendar.current.dateComponents([.day], from: startToday, to: startTarget).day ?? 0)
     }
 
-    public static func from(report: FinePrintReport) -> TrackedSubscription {
+    public static func canonicalName(for report: FinePrintReport) -> String {
         let cleanName = report.serviceName?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let name = (cleanName?.isEmpty == false) ? cleanName! : report.headline
+        return (cleanName?.isEmpty == false) ? cleanName! : report.headline
+    }
+
+    public func matches(report: FinePrintReport) -> Bool {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+            .localizedCaseInsensitiveCompare(Self.canonicalName(for: report)) == .orderedSame
+    }
+
+    public static func from(report: FinePrintReport) -> TrackedSubscription {
+        let name = canonicalName(for: report)
         let monthlyEstimate = Double(report.estimatedYearlyGBP) / 12.0
         let days = report.daysUntilCharge > 0 ? report.daysUntilCharge : 30
         let nextDate = Calendar.current.date(byAdding: .day, value: days, to: Date()) ?? Date()

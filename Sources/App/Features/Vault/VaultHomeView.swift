@@ -30,14 +30,18 @@ struct VaultHomeView: View {
 
                             LazyVStack(spacing: 10) {
                                 ForEach(viewModel.scans) { scan in
-                                    Button {
-                                        Haptics.lightTap()
-                                        viewModel.needsReminderSettings = false
-                                        viewModel.selectedScan = scan
-                                    } label: {
-                                        ScanSummaryRow(scan: scan)
-                                    }
-                                    .buttonStyle(.plain)
+                                    ScanSummaryRow(
+                                        scan: scan,
+                                        isTracked: subscriptionsViewModel?.isTracked(report: scan.report) ?? false,
+                                        onSelect: {
+                                            Haptics.lightTap()
+                                            viewModel.needsReminderSettings = false
+                                            viewModel.selectedScan = scan
+                                        },
+                                        onTrack: subscriptionsViewModel.map { subsVM in
+                                            { Task { await subsVM.track(report: scan.report) } }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -63,10 +67,23 @@ struct VaultHomeView: View {
                     .font(.subheadline.weight(.medium))
                 }
             }
-            .task { await viewModel.loadScans() }
-            .onAppear { Task { await viewModel.loadScans() } }
+            .task {
+                await viewModel.loadScans()
+                await subscriptionsViewModel?.load()
+            }
+            .onAppear {
+                Task {
+                    await viewModel.loadScans()
+                    await subscriptionsViewModel?.load()
+                }
+            }
             .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active { Task { await viewModel.loadScans() } }
+                if newPhase == .active {
+                    Task {
+                        await viewModel.loadScans()
+                        await subscriptionsViewModel?.load()
+                    }
+                }
             }
             .onChange(of: selectedPhotoItem) { _, item in
                 guard let item else { return }
