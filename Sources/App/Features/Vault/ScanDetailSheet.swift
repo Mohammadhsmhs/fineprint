@@ -23,9 +23,15 @@ struct ScanDetailSheet: View {
                         ) {
                             Label("Share", systemImage: "square.and.arrow.up")
                                 .font(.subheadline.weight(.semibold))
-                                .padding(.vertical, 4)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 13)
+                                .background(Theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .strokeBorder(Theme.specularBorder(), lineWidth: 1)
+                                )
                         }
-                        .buttonStyle(.bordered)
                     }
 
                     Button(role: .destructive) {
@@ -33,19 +39,24 @@ struct ScanDetailSheet: View {
                     } label: {
                         Label("Delete Scan", systemImage: "trash")
                             .font(.subheadline)
+                            .foregroundStyle(RiskLevel.high.color.opacity(0.9))
                     }
                     .padding(.top, 8)
                 }
                 .padding()
             }
+            .background { Theme.canvasBackground }
             .navigationTitle("Trap Details")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { viewModel.selectedScan = nil }
+                        .fontWeight(.semibold)
                 }
             }
         }
+        .preferredColorScheme(.dark)
     }
 
     private var reminderButton: some View {
@@ -61,12 +72,13 @@ struct ScanDetailSheet: View {
                     Text("Set Cancel Reminder (\(scan.report.daysUntilCharge)d)")
                 }
             }
-            .font(.subheadline.weight(.semibold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(scheduled == nil ? .red : .green)
+        .buttonStyle(
+            PrimaryGradientButtonStyle(
+                gradient: scheduled == nil ? Theme.brandGradient : Theme.successGradient,
+                glowColor: scheduled == nil ? Theme.electricCrimson : RiskLevel.low.color
+            )
+        )
         .disabled(scheduled != nil)
     }
 
@@ -79,11 +91,7 @@ struct ScanDetailSheet: View {
                 isCopied ? "Copied 3x Card" : "Copy 3x Trap Card",
                 systemImage: isCopied ? "checkmark.circle.fill" : "doc.on.doc.fill"
             )
-            .font(.subheadline.weight(.semibold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
         }
-        .buttonStyle(.bordered)
-        .tint(isCopied ? .green : .primary)
+        .buttonStyle(ObsidianGlassButtonStyle(tint: isCopied ? RiskLevel.low.color : .white))
     }
 }

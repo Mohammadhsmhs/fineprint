@@ -31,6 +31,11 @@ struct ShareSheetView: View {
                     switch phase {
                     case .scanning:
                         ScanningIndicatorView()
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
+                                    .strokeBorder(Theme.specularBorder(tint: Theme.electricCrimson), lineWidth: 1)
+                            )
                             .transition(.opacity)
                     case .loaded(let report):
                         TrapCardView(report: report)
@@ -45,9 +50,10 @@ struct ShareSheetView: View {
                 .animation(Theme.revealSpring, value: phase)
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background { Theme.canvasBackground }
             .navigationTitle("FinePrint")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done", action: onDismiss)
@@ -55,6 +61,7 @@ struct ShareSheetView: View {
                 }
             }
         }
+        .preferredColorScheme(.dark)
         .task {
             guard !hasStarted else { return }
             hasStarted = true
@@ -80,19 +87,20 @@ struct ShareSheetView: View {
                             Text("Set Cancel Reminder (\(report.daysUntilCharge)d)")
                         }
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(reminderDate == nil ? .red : .green)
+                .buttonStyle(
+                    PrimaryGradientButtonStyle(
+                        gradient: reminderDate == nil ? Theme.brandGradient : Theme.successGradient,
+                        glowColor: reminderDate == nil ? Theme.electricCrimson : RiskLevel.low.color
+                    )
+                )
                 .disabled(isScheduling || reminderDate != nil)
             }
 
             if let reminderError {
                 Text(reminderError)
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(RiskLevel.high.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -103,12 +111,8 @@ struct ShareSheetView: View {
                     copiedCard ? "Copied 3x Card" : "Copy Shareable Trap Card",
                     systemImage: copiedCard ? "checkmark.circle.fill" : "doc.on.doc.fill"
                 )
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
             }
-            .buttonStyle(.bordered)
-            .tint(copiedCard ? .green : .primary)
+            .buttonStyle(ObsidianGlassButtonStyle(tint: copiedCard ? RiskLevel.low.color : .white))
         }
     }
 
@@ -116,17 +120,22 @@ struct ShareSheetView: View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.circle.fill")
                 .font(.largeTitle)
-                .foregroundStyle(.orange)
+                .foregroundStyle(RiskLevel.medium.color)
             Text("Couldn't Scan Item")
-                .font(.headline)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(.white)
             Text(message)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.68))
                 .multilineTextAlignment(.center)
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
+                .strokeBorder(Theme.specularBorder(tint: RiskLevel.medium.color), lineWidth: 1)
+        )
     }
 
     private func runPipeline() async {
@@ -134,24 +143,18 @@ struct ShareSheetView: View {
             let payload = try await extractor.extractPayload(from: extensionItems)
             let rawText: String
             switch payload {
-            case .imageData(let data):
-                rawText = try await ocrService.extractText(from: data)
-            case .text(let text):
-                rawText = text
+            case .imageData(let data): rawText = try await ocrService.extractText(from: data)
+            case .text(let text): rawText = text
             }
 
             let report = try await analyzer.analyze(text: rawText)
             let scan = SavedScan(sourceSnippet: String(rawText.prefix(240)), report: report)
             try? await vault.save(scan)
 
-            withAnimation(Theme.revealSpring) {
-                phase = .loaded(report)
-            }
+            withAnimation(Theme.revealSpring) { phase = .loaded(report) }
             Haptics.reveal(for: report.riskLevel)
         } catch {
-            withAnimation(Theme.revealSpring) {
-                phase = .failed(error.localizedDescription)
-            }
+            withAnimation(Theme.revealSpring) { phase = .failed(error.localizedDescription) }
         }
     }
 
@@ -161,9 +164,7 @@ struct ShareSheetView: View {
         defer { isScheduling = false }
         do {
             let date = try await reminderService.scheduleCancelReminder(for: report)
-            withAnimation(Theme.revealSpring) {
-                reminderDate = date
-            }
+            withAnimation(Theme.revealSpring) { reminderDate = date }
             Haptics.success()
         } catch {
             reminderError = error.localizedDescription
@@ -173,9 +174,7 @@ struct ShareSheetView: View {
     private func copyCard(for report: FinePrintReport) {
         guard let image = TrapCardRenderer.renderImage(for: report) else { return }
         UIPasteboard.general.image = image
-        withAnimation(Theme.revealSpring) {
-            copiedCard = true
-        }
+        withAnimation(Theme.revealSpring) { copiedCard = true }
         Haptics.success()
     }
 }

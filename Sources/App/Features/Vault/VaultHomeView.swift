@@ -12,10 +12,15 @@ struct VaultHomeView: View {
                 VStack(spacing: 16) {
                     heroCard
                     quickActions
+                    sampleStrip
 
                     if viewModel.isScanning {
                         ScanningIndicatorView()
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
+                                    .strokeBorder(Theme.specularBorder(tint: Theme.electricCrimson), lineWidth: 1)
+                            )
                             .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     }
 
@@ -38,14 +43,13 @@ struct VaultHomeView: View {
                 .animation(Theme.revealSpring, value: viewModel.isScanning)
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background { Theme.canvasBackground }
             .navigationTitle("FinePrint")
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .task { await viewModel.loadScans() }
             .onAppear { Task { await viewModel.loadScans() } }
             .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active {
-                    Task { await viewModel.loadScans() }
-                }
+                if newPhase == .active { Task { await viewModel.loadScans() } }
             }
             .onChange(of: selectedPhotoItem) { _, item in
                 guard let item else { return }
@@ -76,75 +80,113 @@ struct VaultHomeView: View {
     }
 
     private var heroCard: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("TRAPS CAUGHT (£/YR)")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .tracking(0.6)
+        let hasExposure = viewModel.totalYearlyGBPCaught > 0
+        let glowTint = hasExposure ? Theme.electricCrimson : Theme.electricIndigo
 
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("FINEPRINT VAULT", systemImage: "shield.lefthalf.filled")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .tracking(0.9)
+                    .foregroundStyle(.white.opacity(0.70))
+                Spacer()
+                Text("\(viewModel.scans.count) \(viewModel.scans.count == 1 ? "SCAN" : "SCANS")")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .contentTransition(.numericText())
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.09), in: Capsule())
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("£\(viewModel.totalYearlyGBPCaught)")
-                    .font(.system(size: 38, weight: .heavy, design: .rounded))
-                    .foregroundStyle(viewModel.totalYearlyGBPCaught > 0 ? .red : .primary)
+                    .font(.system(size: 42, weight: .heavy, design: .rounded))
+                    .foregroundStyle(hasExposure ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(Color.white))
                     .contentTransition(.numericText())
+                Text("/ year exposed")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.58))
             }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 4) {
-                Text("\(viewModel.scans.count)")
-                    .font(.title2.weight(.bold).monospacedDigit())
-                    .contentTransition(.numericText())
-                Text(viewModel.scans.count == 1 ? "Scan" : "Scans")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .padding(18)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                Theme.surface
+                RadialGradient(colors: [glowTint.opacity(0.30), .clear], center: .topTrailing, startRadius: 10, endRadius: 240)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                .strokeBorder(Theme.specularBorder(tint: glowTint), lineWidth: 1.4)
         )
+        .shadow(color: glowTint.opacity(0.18), radius: 16, y: 8)
     }
 
     private var quickActions: some View {
         HStack(spacing: 10) {
             PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                Label("Scan Photo", systemImage: "photo.on.rectangle")
-                    .font(.subheadline.weight(.semibold))
+                Label("Scan Photo", systemImage: "photo.on.rectangle.angled")
+                    .font(.subheadline.weight(.bold))
+                    .lineLimit(1)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 13)
+                    .background(Theme.brandGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: Theme.electricCrimson.opacity(0.32), radius: 10, y: 4)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
-
             Button {
+                Haptics.lightTap()
                 Task { await viewModel.scanClipboard() }
             } label: {
                 Label("Clipboard", systemImage: "doc.on.clipboard")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                    .lineLimit(1)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(ObsidianGlassButtonStyle())
+        }
+    }
 
-            Menu {
-                ForEach(AnalysisPrompt.samples) { sample in
-                    Button(sample.title) {
-                        Task { await viewModel.scanText(sample.text) }
+    private var sampleStrip: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("INSTANT DEMOS")
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .tracking(1.0)
+                .foregroundStyle(.white.opacity(0.45))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(AnalysisPrompt.samples) { sample in
+                        Button {
+                            Haptics.lightTap()
+                            Task { await viewModel.scanText(sample.text) }
+                        } label: {
+                            HStack(spacing: 7) {
+                                Circle()
+                                    .fill(sampleDotColor(for: sample.id))
+                                    .frame(width: 7, height: 7)
+                                Text(sample.title)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.92))
+                                    .lineLimit(1)
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Theme.surfaceElevated, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Theme.specularBorder(), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-            } label: {
-                Label("Try Sample", systemImage: "sparkles")
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 10)
             }
-            .buttonStyle(.bordered)
+        }
+    }
+
+    private func sampleDotColor(for id: String) -> Color {
+        switch id {
+        case "weekly-trial": return RiskLevel.high.color
+        case "gym-notice": return RiskLevel.medium.color
+        default: return RiskLevel.low.color
         }
     }
 
@@ -152,18 +194,21 @@ struct VaultHomeView: View {
         VStack(spacing: 12) {
             Image(systemName: "square.and.arrow.up.circle.fill")
                 .font(.system(size: 44))
-                .foregroundStyle(.red)
-
+                .foregroundStyle(Theme.brandGradient)
             Text("Spot Traps in One Tap")
-                .font(.headline)
-
-            Text("Screenshot any paywall or select terms in Safari, tap Share → FinePrint, and reveal the true annual cost before you subscribe.")
+                .font(.headline.weight(.bold))
+                .foregroundStyle(.white)
+            Text("Screenshot any paywall or open a page in Safari, tap Share → FinePrint, and reveal the true annual cost before you subscribe.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
         }
         .padding(26)
         .frame(maxWidth: .infinity)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.cardCornerRadius, style: .continuous)
+                .strokeBorder(Theme.specularBorder(), lineWidth: 1)
+        )
     }
 }

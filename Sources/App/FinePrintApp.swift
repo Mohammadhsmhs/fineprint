@@ -12,6 +12,7 @@ struct FinePrintApp: App {
     var body: some Scene {
         WindowGroup {
             VaultHomeView(viewModel: viewModel)
+                .preferredColorScheme(.dark)
         }
     }
 }

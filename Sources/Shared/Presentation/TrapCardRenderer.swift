@@ -5,21 +5,36 @@ import UniformTypeIdentifiers
 @MainActor
 public enum TrapCardRenderer {
     public static func renderImage(for report: FinePrintReport) -> UIImage? {
-        let exportView = VStack(spacing: 12) {
+        let exportView = VStack(spacing: 14) {
             TrapCardView(report: report, isExportStyle: true)
-                .shadow(color: report.riskLevel.color.opacity(0.18), radius: 14, y: 6)
 
             HStack(spacing: 6) {
                 Image(systemName: "shield.lefthalf.filled")
                     .font(.caption2.weight(.bold))
-                Text("Caught with FinePrint")
-                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(report.riskLevel.color)
+                Text("CAUGHT WITH FINEPRINT")
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .tracking(1.0)
+                    .foregroundStyle(.white.opacity(0.55))
             }
-            .foregroundStyle(.secondary)
         }
-        .padding(20)
+        .padding(22)
         .frame(width: 360)
-        .background(Color(.secondarySystemBackground))
+        .background {
+            ZStack {
+                LinearGradient(
+                    colors: [Theme.canvasTop, Theme.canvasBottom],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                RadialGradient(
+                    colors: [report.riskLevel.color.opacity(0.24), .clear],
+                    center: .center,
+                    startRadius: 20,
+                    endRadius: 260
+                )
+            }
+        }
 
         let renderer = ImageRenderer(content: exportView)
         renderer.scale = 3.0

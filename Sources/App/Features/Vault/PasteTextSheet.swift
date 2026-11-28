@@ -10,19 +10,20 @@ struct PasteTextSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Paste paywall, email, or subscription terms below (or tap Paste — in Simulator, use Edit → Automatically Sync Pasteboard).")
+                Text("Paste paywall, email, or subscription terms below (or tap Paste — in Simulator, enable Edit → Automatically Sync Pasteboard).")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.65))
 
                 TextEditor(text: $text)
                     .font(.body)
-                    .padding(10)
+                    .foregroundStyle(.white)
+                    .padding(12)
                     .frame(minHeight: 170)
                     .scrollContentBackground(.hidden)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Theme.specularBorder(), lineWidth: 1)
                     )
                     .focused($isEditorFocused)
 
@@ -43,19 +44,24 @@ struct PasteTextSheet: View {
                         onScan(trimmed)
                     } label: {
                         Label("Scan Fine Print", systemImage: "doc.text.magnifyingglass")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
+                            .background(Theme.brandGradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
+                    .buttonStyle(.plain)
+                    .opacity(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1.0)
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
 
                 Spacer()
             }
             .padding()
-            .background(Color(.systemGroupedBackground))
+            .background { Theme.canvasBackground }
             .navigationTitle("Paste Fine Print")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Cancel") { dismiss() }
@@ -63,5 +69,6 @@ struct PasteTextSheet: View {
             }
             .onAppear { isEditorFocused = true }
         }
+        .preferredColorScheme(.dark)
     }
 }

@@ -19,48 +19,55 @@ public struct ScanningIndicatorView: View {
 
                 ZStack {
                     Circle()
-                        .fill(Color.red.opacity(0.14))
-                        .frame(width: 84, height: 84)
-                        .scaleEffect(0.92 + 0.22 * wave)
-                        .opacity(0.75 - 0.4 * wave)
+                        .stroke(Theme.electricIndigo.opacity(0.32 - 0.18 * wave), lineWidth: 1.5)
+                        .frame(width: 96, height: 96)
+                        .scaleEffect(0.90 + 0.22 * wave)
+
+                    Circle()
+                        .fill(Theme.electricCrimson.opacity(0.20))
+                        .frame(width: 82, height: 82)
+                        .scaleEffect(0.92 + 0.18 * wave)
+                        .opacity(0.75 - 0.35 * wave)
 
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(.regularMaterial)
+                        .fill(Theme.surfaceElevated)
                         .frame(width: 64, height: 64)
                         .overlay(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                                .strokeBorder(Theme.specularBorder(tint: Theme.electricCrimson), lineWidth: 1.2)
                         )
                         .overlay(alignment: .top) {
                             Capsule()
                                 .fill(
                                     LinearGradient(
-                                        colors: [.clear, .red, .clear],
+                                        colors: [.clear, Theme.electricCrimson, Theme.electricCoral, .clear],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )
                                 )
-                                .frame(width: 48, height: 2.5)
+                                .frame(width: 50, height: 3)
+                                .shadow(color: Theme.electricCrimson.opacity(0.8), radius: 5)
                                 .offset(y: 12 + 38 * wave)
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .overlay {
                             Image(systemName: "doc.text.magnifyingglass")
                                 .font(.system(size: 24, weight: .semibold))
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(.white)
                         }
                 }
             }
 
-            VStack(spacing: 4) {
+            VStack(spacing: 5) {
                 Text(stages[stageIndex])
-                    .font(.headline)
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.white)
                     .id(stageIndex)
                     .transition(.opacity)
 
                 Text("Checking weekly math, trials & renewal clauses")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.62))
                     .multilineTextAlignment(.center)
             }
         }
